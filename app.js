@@ -12,8 +12,11 @@ app.use(express.urlencoded({ extended: true }));
 
 // routes will come here
 const employeeRoutes = require("./modules/employee/employee.routes");
+const assetCategoryRoutes = require("./modules/assetCategory/assetCategory.routes");
 
 app.use("/employees", employeeRoutes);
+app.use("/asset-categories", assetCategoryRoutes);
+
 
 app.use(errorHandler);
 

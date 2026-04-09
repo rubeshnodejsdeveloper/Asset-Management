@@ -1,0 +1,63 @@
+extends ../layout
+
+block content
+  h2 Asset Category Master
+
+  button.btn.btn-primary.mb-2(onclick="openModal()") Add Category
+
+  table#categoryTable.table.table-bordered
+    thead
+      tr
+        th ID
+        th Name
+        th Description
+        th Action
+    tbody
+
+  include form
+
+block scripts
+  script.
+    let table;
+
+    $(document).ready(function () {
+        loadCategories();
+    });
+
+    function loadCategories() {
+        $.get('/asset-categories', function (data) {
+
+            if (table) table.destroy();
+
+            let rows = '';
+
+            data.forEach(c => {
+                rows += `
+                    <tr>
+                        <td>${c.category_id}</td>
+                        <td>${c.category_name}</td>
+                        <td>${c.description || ''}</td>
+                        <td>
+                            <button class="btn btn-warning btn-sm" onclick='edit(${JSON.stringify(c)})'>Edit</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            $('#categoryTable tbody').html(rows);
+            table = $('#categoryTable').DataTable();
+        });
+    }
+
+    function openModal() {
+        $('#categoryForm')[0].reset();
+        $('#categoryId').val('');
+        $('#categoryModal').modal('show');
+    }
+
+    function edit(c) {
+        $('#categoryId').val(c.category_id);
+        $('#category_name').val(c.category_name);
+        $('#description').val(c.description);
+        $('#categoryModal').modal('show');
+    }

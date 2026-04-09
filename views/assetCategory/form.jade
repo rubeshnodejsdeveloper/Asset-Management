@@ -1,0 +1,57 @@
+#categoryModal.modal.fade
+  .modal-dialog
+    .modal-content
+      .modal-header
+        h5.modal-title Category
+        button.btn-close(type="button", data-bs-dismiss="modal")
+
+      .modal-body
+        form#categoryForm
+          input(type="hidden", id="categoryId")
+
+          .mb-2
+            label Name
+            input.form-control(type="text", id="category_name", required=true)
+
+          .mb-2
+            label Description
+            textarea.form-control(id="description")
+
+      .modal-footer
+        button.btn.btn-secondary(data-bs-dismiss="modal") Close
+        button.btn.btn-success(onclick="saveCategory()") Save
+
+script.
+  function saveCategory() {
+
+      const name = $('#category_name').val();
+
+      if (!name || name.length < 2) {
+          alert("Category name must be at least 2 characters");
+          return;
+      }
+
+      const id = $('#categoryId').val();
+
+      const payload = {
+          category_name: name,
+          description: $('#description').val()
+      };
+
+      if (id) {
+          $.ajax({
+              url: '/asset-categories/' + id,
+              method: 'PUT',
+              data: payload,
+              success: function () {
+                  $('#categoryModal').modal('hide');
+                  loadCategories();
+              }
+          });
+      } else {
+          $.post('/asset-categories', payload, function () {
+              $('#categoryModal').modal('hide');
+              loadCategories();
+          });
+      }
+  }
