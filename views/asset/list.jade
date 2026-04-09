@@ -1,0 +1,95 @@
+extends ../layout
+
+block content
+  h2.text-center Asset Master
+
+  button.btn.btn-primary.mb-2(onclick="openModal()") Add Asset
+
+  table#assetTable.table.table-bordered
+    thead
+      tr
+        th ID
+        th Serial
+        th Category
+        th Status
+        th File
+    tbody
+
+  include form
+
+block scripts
+  script.
+    let table;
+
+    $(document).ready(function () {
+        loadCategories();
+        loadAssets();
+    });
+
+    function loadAssets() {
+        $.get('/assets', function (data) {
+
+            if (table) table.destroy();
+
+            let rows = '';
+
+            data.forEach(a => {
+
+                // ✅ FIND CATEGORY NAME
+                let categoryName = '';
+
+                const cat = categories.find(c => 
+                    Number(c.category_id) === Number(a.asset_category_id)
+                );
+
+                categoryName = cat ? cat.category_name : 'N/A';
+
+                // ✅ STATUS BADGE
+                let statusBadge = '';
+
+                if (a.status === 'in_stock') {
+                    statusBadge = '<span class="badge bg-success">Stock</span>';
+                } else {
+                    statusBadge = `<span class="badge bg-danger text-white">${a.status}</span>`;
+                }
+
+                rows += `
+                    <tr>
+                        <td>${a.asset_id}</td>
+                        <td>${a.serial_number}</td>
+                        <td>${categoryName}</td>  <!-- ✅ REPLACED -->
+                        <td>${statusBadge}</td>
+                        <td>
+                            ${a.asset_file 
+                                ? `<button class="btn btn-sm btn-warning" onclick="viewFile('${a.asset_file}')">View</button>` 
+                                : ''
+                            }
+                        </td>
+                    </tr>
+                `;
+            });
+
+            $('#assetTable tbody').html(rows);
+            table = $('#assetTable').DataTable();
+        });
+    }
+
+    let categories = [];
+
+    function loadCategories() {
+        $.get('/asset-categories', function (data) {
+            categories = data;
+
+            let options = '<option value="">Select Category</option>';
+
+            data.forEach(c => {
+                options += `<option value="${c.category_id}">${c.category_name}</option>`;
+            });
+
+            $('#asset_category_id').html(options);
+        });
+    }
+
+    function viewFile(path) {
+        window.open('/' + path, '_blank');
+    }

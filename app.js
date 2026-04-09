@@ -4,6 +4,8 @@ const errorHandler = require("./middlewares/error.middleware");
 
 const path = require("path");
 
+app.use('/uploads', require('express').static('uploads'));
+
 app.set("view engine", "jade");
 app.set("views", path.join(__dirname, "views"));
 
@@ -13,10 +15,12 @@ app.use(express.urlencoded({ extended: true }));
 // routes will come here
 const employeeRoutes = require("./modules/employee/employee.routes");
 const assetCategoryRoutes = require("./modules/assetCategory/assetCategory.routes");
+const assetRoutes = require("./modules/asset/asset.routes");
+
 
 app.use("/employees", employeeRoutes);
 app.use("/asset-categories", assetCategoryRoutes);
-
+app.use("/assets", assetRoutes);
 
 app.use(errorHandler);
 

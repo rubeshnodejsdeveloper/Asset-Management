@@ -16,4 +16,5 @@ db.sequelize = sequelize;
 // Import models
 db.Employee = require("../modules/employee/employee.model")(sequelize, Sequelize);
 db.AssetCategory = require("../modules/assetCategory/assetCategory.model")(sequelize, Sequelize);
+db.Asset = require("../modules/asset/asset.model")(sequelize, Sequelize);
 module.exports = db;

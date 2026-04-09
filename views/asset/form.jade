@@ -1,0 +1,63 @@
+#assetModal.modal.fade
+  .modal-dialog
+    .modal-content
+      .modal-header
+        h5.modal-title Add Asset
+        button.btn-close(data-bs-dismiss="modal")
+
+      .modal-body
+        form#assetForm(enctype="multipart/form-data")
+
+          .mb-3
+            label Serial Number
+            input.form-control(type="text", name="serial_number", required=true)
+
+          .mb-3
+            label Category
+            select.form-select(name="asset_category_id", id="asset_category_id", required=true)
+
+          .mb-3
+            label Make
+            input.form-control(type="text", name="make")
+
+          .mb-3
+            label Model
+            input.form-control(type="text", name="model")
+
+          .mb-3
+            label File
+            input.form-control(type="file", name="asset_file")
+
+      .modal-footer
+        button.btn.btn-secondary(data-bs-dismiss="modal") Close
+        button.btn.btn-success(type="button", onclick="saveAsset()") Save
+
+script.
+  function openModal() {
+      $('#assetModal').modal('show');
+  }
+
+  function saveAsset() {
+
+    let form = $('#assetForm')[0];
+    let formData = new FormData(form);
+
+    $.ajax({
+        url: '/assets',
+        method: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: function () {
+
+            // ✅ RESET FORM
+            form.reset();
+
+            // ✅ CLEAR FILE INPUT (important)
+            $('input[type="file"]').val('');
+
+            $('#assetModal').modal('hide');
+            loadAssets();
+        }
+        });
+    }
