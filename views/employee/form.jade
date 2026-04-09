@@ -1,0 +1,89 @@
+#employeeModal.modal.fade
+  .modal-dialog
+    .modal-content
+      .modal-header
+        h5.modal-title Employee Form
+        button.btn-close(type="button", data-bs-dismiss="modal")
+
+      .modal-body
+        form#employeeForm
+          input(type="hidden", id="employeeId")
+
+          .mb-2
+            label First Name
+            input.form-control(type="text", id="first_name", required=true)
+
+          .mb-2
+            label Last Name
+            input.form-control(type="text", id="last_name")
+
+          .mb-2
+            label Email
+            input.form-control(type="email", id="email", required=true)
+
+          .mb-2
+            label Phone
+            input.form-control(type="text", id="phone_number")
+
+          .mb-2
+            label Designation
+            input.form-control(type="text", id="designation")
+
+          .mb-2
+            label Status
+            select.form-select(id="status")
+              option(value="active") Active
+              option(value="inactive") Inactive
+
+      .modal-footer
+        button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Close
+        button.btn.btn-success(type="button", onclick="saveEmployee()") Save
+
+script.
+  function saveEmployee() {
+    const email = $('#email').val();
+    const firstName = $('#first_name').val();
+
+    if (!firstName || firstName.length < 2) {
+        alert("First name must be at least 2 characters");
+        return;
+    }
+
+    if (!email.includes("@")) {
+        alert("Enter valid email");
+        return;
+    }
+
+    const id = $('#employeeId').val();
+
+    const payload = {
+        first_name: firstName,
+        last_name: $('#last_name').val(),
+        email: email,
+        phone_number: $('#phone_number').val(),
+        designation: $('#designation').val(),
+        status: $('#status').val()
+    };
+
+      if (id) {
+          $.ajax({
+              url: '/employees/' + id,
+              method: 'PUT',
+              data: payload,
+              success: function () {
+                  $('#employeeModal').modal('hide');
+                  loadEmployees();
+              }
+          });
+      } else {
+          $.ajax({
+              url: '/employees',
+              method: 'POST',
+              data: payload,
+              success: function () {
+                  $('#employeeModal').modal('hide');
+                  loadEmployees();
+              }
+          });
+      }
+  }
