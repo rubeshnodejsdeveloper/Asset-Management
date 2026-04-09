@@ -11,6 +11,11 @@ exports.create = async (data) => {
         throw new Error("Serial number already exists");
     }
 
+    // ✅ FIX: convert price to number
+    if (data.purchase_price) {
+        data.purchase_price = parseFloat(data.purchase_price);
+    }
+
     return await Asset.create(data);
 };
 

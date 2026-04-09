@@ -5,7 +5,7 @@ const createSchema = Joi.object({
   serial_number: Joi.string().required(),
   make: Joi.string().allow("", null),
   model: Joi.string().allow("", null),
-  purchase_price: Joi.number().optional(),
+  purchase_price: Joi.number().precision(2).optional(),
   status: Joi.string().valid("in_stock", "issued", "scrap")
 });
 

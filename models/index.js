@@ -17,4 +17,7 @@ db.sequelize = sequelize;
 db.Employee = require("../modules/employee/employee.model")(sequelize, Sequelize);
 db.AssetCategory = require("../modules/assetCategory/assetCategory.model")(sequelize, Sequelize);
 db.Asset = require("../modules/asset/asset.model")(sequelize, Sequelize);
+db.Asset.belongsTo(db.AssetCategory, {
+  foreignKey: "asset_category_id"
+});
 module.exports = db;

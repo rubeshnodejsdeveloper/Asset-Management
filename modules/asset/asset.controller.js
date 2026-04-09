@@ -5,6 +5,11 @@ exports.create = async (req, res, next) => {
     try {
         const data = req.body;
 
+        // ✅ FIX: convert price to number
+        if (data.purchase_price) {
+            data.purchase_price = parseFloat(data.purchase_price);
+        }
+
         if (req.file) {
             data.asset_file = req.file.path;
         }
