@@ -16,13 +16,16 @@ app.use(express.urlencoded({ extended: true }));
 const employeeRoutes = require("./modules/employee/employee.routes");
 const assetCategoryRoutes = require("./modules/assetCategory/assetCategory.routes");
 const assetRoutes = require("./modules/asset/asset.routes");
-const stockRoutes = require("./modules/stock/stock.routes")
+const stockRoutes = require("./modules/stock/stock.routes");
+const branchRoutes = require("./modules/branch/branch.routes");
+
 
 
 app.use("/employees", employeeRoutes);
 app.use("/asset-categories", assetCategoryRoutes);
 app.use("/assets", assetRoutes);
 app.use("/stock", stockRoutes);
+app.use("/branches", branchRoutes);
 
 app.use(errorHandler);
 

@@ -2,7 +2,7 @@ const { Asset } = require("../../models");
 
 exports.create = async (data) => {
 
-    // 🔥 SERIAL NUMBER UNIQUE CHECK
+    // SERIAL NUMBER UNIQUE CHECK
     const existing = await Asset.findOne({
         where: { serial_number: data.serial_number }
     });
@@ -11,10 +11,14 @@ exports.create = async (data) => {
         throw new Error("Serial number already exists");
     }
 
-    // ✅ FIX: convert price to number
+    // FIX: convert price to number
     if (data.purchase_price) {
         data.purchase_price = parseFloat(data.purchase_price);
     }
+
+    if (!data.branch_id) {
+        data.branch_id = null;
+    }    
 
     return await Asset.create(data);
 };

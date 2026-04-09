@@ -24,6 +24,7 @@ block scripts
     $(document).ready(function () {
         loadCategories();
         loadAssets();
+        loadBranches();
     });
 
     function loadAssets() {
@@ -93,3 +94,16 @@ block scripts
     function viewFile(path) {
         window.open('/' + path, '_blank');
     }
+
+    function loadBranches() {
+        $.get('/branches', function (data) {
+
+            let options = '<option value="">Select Branch</option>';
+
+            data.forEach(b => {
+                options += `<option value="${b.branch_id}">${b.branch_name}</option>`;
+            });
+
+            $('#branch_id').html(options);
+        });
+    }    

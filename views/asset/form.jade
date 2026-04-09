@@ -23,10 +23,14 @@
           .mb-3
             label Model
             input.form-control(type="text", name="model")
-          
+
+          .mb-3
+            label Branch
+            select.form-select(name="branch_id", id="branch_id", required=true)
+
           .mb-3
             label Purchase Price
-            input.form-control(type="number", name="purchase_price", step="0.01", placeholder="Enter price")            
+            input.form-control(type="number", name="purchase_price", step="0.01", placeholder="Enter price")
 
           .mb-3
             label File
@@ -36,32 +40,99 @@
         button.btn.btn-secondary(data-bs-dismiss="modal") Close
         button.btn.btn-success(type="button", onclick="saveAsset()") Save
 
-script.
-  function openModal() {
-      $('#assetModal').modal('show');
-  }
 
-  function saveAsset() {
+block scripts
+  script.
 
-    let form = $('#assetForm')[0];
-    let formData = new FormData(form);
+    function openModal() {
+        $('#assetModal').modal('show');
+    }
 
-    $.ajax({
-        url: '/assets',
-        method: 'POST',
-        data: formData,
-        processData: false,
-        contentType: false,
-        success: function () {
+    // LOAD BRANCHES (FIXED)
+    function loadBranches() {
+        $.get('/branches', function (data) {
 
-            // ✅ RESET FORM
-            form.reset();
+            let options = '<option value="">Select Branch</option>';
 
-            // ✅ CLEAR FILE INPUT (important)
-            $('input[type="file"]').val('');
+            data.forEach(b => {
+                options += `<option value="${b.branch_id}">${b.branch_name}</option>`;
+            });
 
-            $('#assetModal').modal('hide');
-            loadAssets();
-        }
+            $('#branch_id').html(options);
+
+            // DO NOT AUTO SELECT (important)
+            // user must select manually OR default via UI
         });
     }
+
+    // LOAD CATEGORIES
+    function loadCategories() {
+        $.get('/asset-categories', function (data) {
+
+            let options = '<option value="">Select Category</option>';
+
+            data.forEach(c => {
+                options += `<option value="${c.category_id}">${c.category_name}</option>`;
+            });
+
+            $('#asset_category_id').html(options);
+        });
+    }
+
+    // INIT
+    $(document).ready(function () {
+        loadCategories();
+        loadBranches();
+    });
+
+    // SAVE ASSET (FINAL FIX)
+    function saveAsset() {
+
+        let form = $('#assetForm')[0];
+        let formData = new FormData(form);
+
+        // GET VALUES DIRECTLY
+        let branchId = $('#branch_id').val();
+        let categoryId = $('#asset_category_id').val();
+
+        // VALIDATION
+        if (!categoryId) {
+            alert("Please select category");
+            return;
+        }
+
+        if (!branchId) {
+            alert("Please select branch");
+            return;
+        }
+
+        // FORCE APPEND (CRITICAL FIX)
+        formData.set("branch_id", branchId);
+        formData.set("asset_category_id", categoryId);
+
+        $.ajax({
+            url: '/assets',
+            method: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            success: function () {
+
+                form.reset();
+                $('input[type="file"]').val('');
+
+                loadCategories();
+                loadBranches();
+
+                $('#assetModal').modal('hide');
+
+                if (typeof loadAssets === "function") {
+                    loadAssets();
+                }
+            },
+            error: function (err) {
+                console.error(err);
+                alert("Error saving asset");
+            }
+        });
+    } 

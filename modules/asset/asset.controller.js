@@ -3,9 +3,20 @@ const logger = require("../../utils/logger");
 
 exports.create = async (req, res, next) => {
     try {
-        const data = req.body;
 
-        // ✅ FIX: convert price to number
+        // IMPORTANT: clone body
+        let data = { ...req.body };
+
+        // FORCE ADD branch_id (CRITICAL FIX)
+        data.branch_id = req.body.branch_id || req.body['branch_id'];
+
+        // Handle empty
+        if (!data.branch_id || data.branch_id === "") {
+            data.branch_id = null;
+        } else {
+            data.branch_id = parseInt(data.branch_id);
+        }
+
         if (data.purchase_price) {
             data.purchase_price = parseFloat(data.purchase_price);
         }
@@ -16,9 +27,8 @@ exports.create = async (req, res, next) => {
 
         const result = await service.create(data);
 
-        logger.info("Asset created");
-
         res.json({ success: true, data: result });
+
     } catch (err) {
         next(err);
     }

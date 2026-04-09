@@ -22,6 +22,10 @@ module.exports = (sequelize, DataTypes) => {
             type: DataTypes.ENUM("in_stock", "issued", "scrap"),
             defaultValue: "in_stock"
         },
+        branch_id: {
+            type: DataTypes.INTEGER,
+            allowNull: true
+        },
         current_holder_id: {
             type: DataTypes.BIGINT,
             allowNull: true
