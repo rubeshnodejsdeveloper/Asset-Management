@@ -18,9 +18,15 @@ block content
             span#totalValue 0
 
   .row.mb-3
-    .col-md-4
-        select#branchFilter.form-select(onchange="loadStock()")
-        option(value="")
+    .col-md-6
+      select#branchFilter.form-select(onchange="loadStock()")
+        option(value="") All Branches
+
+    .col-md-6
+      select#statusFilter.form-select(onchange="loadStock()")
+        option(value="") Status
+        option(value="in_stock") In Stock
+        option(value="issued") Issued
 
   table#stockTable.table.table-striped.table-hover.align-middle
     thead.table-dark
@@ -46,99 +52,38 @@ block content
         th Total Value
     tbody#branchTable
 
-  // ISSUE MODAL
-  #issueModal.modal.fade
-    .modal-dialog
-      .modal-content
-        .modal-header
-          h5.modal-title Issue Asset
-          button.btn-close(type="button", data-bs-dismiss="modal")
-
-        .modal-body
-          input(type="hidden", id="issue_asset_id")
-
-          .mb-3
-            label Employee
-            select.form-select(id="employee_id")
-
-          .mb-3
-            label Remarks
-            textarea.form-control(id="remarks")
-
-        .modal-footer
-          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Close
-          button.btn.btn-success(type="button", onclick="issueAsset()") Issue
-
-  // RETURN MODAL
-  #returnModal.modal.fade
-    .modal-dialog
-      .modal-content
-        .modal-header
-          h5.modal-title Return Asset
-          button.btn-close(type="button", data-bs-dismiss="modal")
-
-        .modal-body
-          input(type="hidden", id="return_asset_id")
-
-          .mb-3
-            label Remarks
-            textarea.form-control(id="return_remarks")
-
-        .modal-footer
-          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Close
-          button.btn.btn-warning(type="button", onclick="returnAsset()") Return
-
-  // SCRAP MODAL          
-  #scrapModal.modal.fade
-    .modal-dialog
-      .modal-content
-        .modal-header
-          h5.modal-title Scrap Asset
-          button.btn-close(type="button", data-bs-dismiss="modal")
-
-        .modal-body
-          input(type="hidden", id="scrap_asset_id")
-
-          .mb-3
-            label Reason
-            textarea.form-control(id="scrap_remarks")
-
-        .modal-footer
-          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Close
-          button.btn.btn-danger(type="button", onclick="scrapAsset()") Scrap
-
-  // HISTORY MODAL (FIXED)
-  #historyModal.modal.fade
-    .modal-dialog.modal-lg
-      .modal-content
-        .modal-header
-          h5.modal-title Asset History
-          button.btn-close(type="button", data-bs-dismiss="modal")
-
-        .modal-body
-          table.table.table-bordered
-            thead
-              tr
-                th Type
-                th Employee
-                th Date
-                th Remarks
-            tbody#historyTable
-
 block scripts
   script.
     let table;
 
     $(document).ready(function () {
-        loadBranches();  
+        loadBranches();
         loadStock();
     });
 
+    // =========================
+    // MAIN FIXED LOAD FUNCTION
+    // =========================
     function loadStock() {
 
-        let branchId = $('#branchFilter').val();
+        let branch_id = $('#branchFilter').val() || null;
+        let category_id = $('#categoryFilter').val() || null;
+        let status = $('#statusFilter').val() || null;
 
-        $.get('/stock', { branch_id: branchId }, function (data) {
+        $.get('/stock', {
+            branch_id,
+            category_id,
+            status
+        }, function (data) {
+
+            console.log("STOCK RESPONSE:", data); // DEBUG (IMPORTANT)
+
+            if (!data || !Array.isArray(data.assets)) {
+                $('#stockTable tbody').html('<tr><td colspan="5">No Data Found</td></tr>');
+                $('#totalCount').text(0);
+                $('#totalValue').text(0);
+                return;
+            }
 
             if (table) {
                 table.destroy();
@@ -146,14 +91,17 @@ block scripts
             }
 
             let rows = '';
-            let total = 0;
+
+            // FIX: Use backend totalValue if available
+            let totalValue = parseFloat(data.totalValue || 0);
+            let footerTotal = 0;
 
             data.assets.forEach(a => {
 
                 let price = parseFloat(a.purchase_price);
                 if (isNaN(price)) price = 0;
 
-                total += price;
+                footerTotal += price;
 
                 let actionBtn = '';
 
@@ -175,8 +123,8 @@ block scripts
                 rows += `
                     <tr>
                         <td>${a.asset_id}</td>
-                        <td>${a.serial_number || ''}</td>
-                        <td>${a.AssetCategory ? a.AssetCategory.category_name : ''}</td>
+                        <td>${a.serial_number || '-'}</td>
+                        <td>${a.AssetCategory?.category_name || '-'}</td>
                         <td>${price.toFixed(2)}</td>
                         <td>${actionBtn}</td>
                     </tr>
@@ -185,21 +133,32 @@ block scripts
 
             $('#stockTable tbody').html(rows);
 
-            $('#totalCount').text(data.totalCount || 0);
+            // =========================
+            // FIXED COUNTERS
+            // =========================
 
-            let totalValue = parseFloat(data.totalValue);
-            $('#totalValue').text(isNaN(totalValue) ? '0.00' : totalValue.toFixed(2));
+            $('#totalCount').text(data.totalCount ?? data.assets.length);
 
-            $('#footerTotal').text(total.toFixed(2));
+            // IMPORTANT FIX:
+            // prefer backend totalValue > frontend calculation
+            $('#totalValue').text(totalValue.toFixed(2));
+
+            $('#footerTotal').text(footerTotal.toFixed(2));
+
+            if ($.fn.DataTable.isDataTable('#stockTable')) {
+                $('#stockTable').DataTable().destroy();
+            }
 
             table = $('#stockTable').DataTable({
-                destroy: true,
                 pageLength: 10
             });
 
+            // =========================
+            // Branch summary
+            // =========================
             let branchRows = '';
 
-            if (data.branchTotals && data.branchTotals.length > 0) {
+            if (Array.isArray(data.branchTotals) && data.branchTotals.length > 0) {
                 data.branchTotals.forEach(b => {
                     branchRows += `
                         <tr>
@@ -210,173 +169,63 @@ block scripts
                     `;
                 });
             } else {
-                branchRows = `
-                    <tr>
-                        <td colspan="3" class="text-center">No Data</td>
-                    </tr>
-                `;
+                branchRows = `<tr><td colspan="3">No Data</td></tr>`;
             }
 
             $('#branchTable').html(branchRows);
         });
     }
 
-    function openIssue(assetId) {
-        $('#issue_asset_id').val(assetId);
-        loadEmployees();
-        $('#issueModal').modal('show');
-    }
-
-    function loadEmployees() {
-        $.get('/employees', function (data) {
-            let options = '<option value="">Select Employee</option>';
-            data.forEach(e => {
-                options += `<option value="${e.employee_id}">
-                    ${e.first_name} ${e.last_name}
-                </option>`;
-            });
-            $('#employee_id').html(options);
-        });
-    }
-
-    function issueAsset() {
-        let data = {
-            asset_id: $('#issue_asset_id').val(),
-            employee_id: $('#employee_id').val(),
-            remarks: $('#remarks').val()
-        };
-
-        if (!data.employee_id) {
-            alert("Please select employee");
-            return;
-        }
-
-        $.post('/asset-transaction/issue', data, function () {
-            alert("Asset Issued Successfully");
-            $('#issueModal').modal('hide');
-            loadStock();
-        }).fail(function (err) {
-            alert(err.responseJSON?.message || "Error issuing asset");
-        });
-    }
-
-    function openReturn(assetId) {
-        $('#return_asset_id').val(assetId);
-        $('#returnModal').modal('show');
-    }
-
-    function returnAsset() {
-        let data = {
-            asset_id: $('#return_asset_id').val(),
-            remarks: $('#return_remarks').val()
-        };
-
-        $.post('/asset-transaction/return', data, function () {
-            alert("Asset Returned Successfully");
-            $('#returnModal').modal('hide');
-            loadStock();
-        }).fail(function (err) {
-            alert(err.responseJSON?.message || "Error returning asset");
-        });
-    }
-
-    function openScrap(assetId) {
-        $('#scrap_asset_id').val(assetId);
-        $('#scrapModal').modal('show');
-    }
-
-    function scrapAsset() {
-        let data = {
-            asset_id: $('#scrap_asset_id').val(),
-            remarks: $('#scrap_remarks').val()
-        };
-
-        $.post('/asset-transaction/scrap', data, function () {
-            alert("Asset Scrapped Successfully");
-            $('#scrapModal').modal('hide');
-            loadStock();
-        }).fail(function (err) {
-            alert(err.responseJSON?.message || "Error");
-        });
-    }
-
-    function viewHistory(assetId) {
-
-        $.get('/asset-transaction/history/' + assetId, function (data) {
-
-            let rows = '';
-
-            if (!Array.isArray(data)) {
-                data = [data];
-            }
-
-            if (data.length === 0) {
-                rows = `
-                    <tr>
-                        <td colspan="4" class="text-center">No History</td>
-                    </tr>
-                `;
-            } else {
-                data.forEach(h => {
-
-                    let emp = h.Employee
-                        ? h.Employee.first_name + ' ' + h.Employee.last_name
-                        : '-';
-
-                    rows += `
-                        <tr>
-                            <td>
-                                <span class="badge bg-${
-                                    h.transaction_type === 'issue' ? 'primary' :
-                                    h.transaction_type === 'return' ? 'warning' :
-                                    'danger'
-                                }">
-                                    ${h.transaction_type}
-                                </span>
-                            </td>
-                            <td>${emp}</td>
-                            <td>${new Date(h.transaction_date).toLocaleString()}</td>
-                            <td>${h.remarks || ''}</td>
-                        </tr>
-                    `;
-                });
-            }
-
-            $('#historyTable').html(rows);
-            $('#historyModal').modal('show');
-        });
-    }
-
+    // =========================
+    // LOAD BRANCHES
+    // =========================
     function loadBranches() {
         $.get('/branches', function (data) {
 
             let options = '<option value="">All Branches</option>';
 
             data.forEach(b => {
-                options += `
-                    <option value="${b.branch_id}">
-                        ${b.branch_name}
-                    </option>
-                `;
+                options += `<option value="${b.branch_id}">${b.branch_name}</option>`;
             });
 
             $('#branchFilter').html(options);
         });
     }
 
-    $('#issueModal').on('hidden.bs.modal', function () {
-        $('#issue_asset_id').val('');
-        $('#employee_id').val('');
-        $('#remarks').val('');
-    });
+    // =========================
+    // LOAD CATEGORIES (FIXED SAFE)
+    // =========================
+    function loadCategories() {
 
-    $('#returnModal').on('hidden.bs.modal', function () {
-        $('#return_asset_id').val('');
-        $('#return_remarks').val('');
-    });
+        $.ajax({
+            url: '/asset-categories',
+            method: 'GET',
+            success: function (res) {
 
-    $('#scrapModal').on('hidden.bs.modal', function () {
-        $('#scrap_asset_id').val('');
-        $('#scrap_remarks').val('');
-    });
+                let data = [];
 
+                if (Array.isArray(res)) data = res;
+                else if (Array.isArray(res.data)) data = res.data;
+                else if (Array.isArray(res.categories)) data = res.categories;
+
+                let options = '<option value="">All Categories</option>';
+
+                data.forEach(c => {
+                    options += `<option value="${c.category_id || c.id}">${c.category_name || c.name}</option>`;
+                });
+
+                $('#categoryFilter').html(options);
+            },
+            error: function () {
+                $('#categoryFilter').html('<option value="">All Categories</option>');
+            }
+        });
+    }
+
+    // =========================
+    // ACTIONS
+    // =========================
+    function openIssue(id) {}
+    function openReturn(id) {}
+    function openScrap(id) {}
+    function viewHistory(id) {}

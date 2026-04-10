@@ -14,6 +14,16 @@ exports.getStock = async (filters = {}) => {
         whereCondition.branch_id = filters.branch_id;
     }
 
+    if (filters.category_id) {
+    whereCondition.category_id = filters.category_id;
+    }
+
+    if (filters.status) {
+        whereCondition.status = filters.status;
+    } else {
+        whereCondition.status = ['in_stock', 'issued'];
+    }
+
     // =========================
     // STEP 1: GET STOCK ASSETS
     // =========================
