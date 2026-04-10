@@ -30,6 +30,8 @@ app.use("/stock", stockRoutes);
 app.use("/branches", branchRoutes);
 app.use('/asset-transaction', assetTransactionRoutes);
 
+
+
 app.use(errorHandler);
 
 module.exports = app;

@@ -118,3 +118,21 @@ exports.scrapAsset = async ({ asset_id, remarks }) => {
 
     return true;
 };
+
+exports.getAssetHistory = async (asset_id) => {
+
+    const { AssetTransaction, Employee } = require("../../models");
+
+    const history = await AssetTransaction.findAll({
+        where: { asset_id },
+        include: [
+            {
+                model: Employee,
+                attributes: ['first_name', 'last_name']
+            }
+        ],
+        order: [['transaction_date', 'ASC']]
+    });
+
+    return history;
+};

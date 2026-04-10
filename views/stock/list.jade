@@ -88,19 +88,37 @@ block content
     .modal-dialog
       .modal-content
         .modal-header
-            h5.modal-title Scrap Asset
-            button.btn-close(type="button", data-bs-dismiss="modal")
+          h5.modal-title Scrap Asset
+          button.btn-close(type="button", data-bs-dismiss="modal")
 
         .modal-body
-            input(type="hidden", id="scrap_asset_id")
+          input(type="hidden", id="scrap_asset_id")
 
-            .mb-3
+          .mb-3
             label Reason
             textarea.form-control(id="scrap_remarks")
 
         .modal-footer
-            button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Close
-            button.btn.btn-danger(type="button", onclick="scrapAsset()") Scrap
+          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Close
+          button.btn.btn-danger(type="button", onclick="scrapAsset()") Scrap
+
+  // HISTORY MODAL (FIXED)
+  #historyModal.modal.fade
+    .modal-dialog.modal-lg
+      .modal-content
+        .modal-header
+          h5.modal-title Asset History
+          button.btn-close(type="button", data-bs-dismiss="modal")
+
+        .modal-body
+          table.table.table-bordered
+            thead
+              tr
+                th Type
+                th Employee
+                th Date
+                th Remarks
+            tbody#historyTable
 
 block scripts
   script.
@@ -128,19 +146,20 @@ block scripts
 
                 total += price;
 
-                // CONDITIONAL BUTTON
                 let actionBtn = '';
 
                 if (a.status === 'in_stock') {
                     actionBtn = `
                         <button class="btn btn-sm btn-primary" onclick="openIssue(${a.asset_id})">Issue</button>
                         <button class="btn btn-sm btn-danger" onclick="openScrap(${a.asset_id})">Scrap</button>
+                        <button class="btn btn-sm btn-info" onclick="viewHistory(${a.asset_id})">History</button>
                     `;
                 } 
                 else if (a.status === 'issued') {
                     actionBtn = `
                         <button class="btn btn-sm btn-warning" onclick="openReturn(${a.asset_id})">Return</button>
                         <button class="btn btn-sm btn-danger" onclick="openScrap(${a.asset_id})">Scrap</button>
+                        <button class="btn btn-sm btn-info" onclick="viewHistory(${a.asset_id})">History</button>
                     `;
                 }
 
@@ -172,7 +191,6 @@ block scripts
             let branchRows = '';
 
             if (data.branchTotals && data.branchTotals.length > 0) {
-
                 data.branchTotals.forEach(b => {
                     branchRows += `
                         <tr>
@@ -182,7 +200,6 @@ block scripts
                         </tr>
                     `;
                 });
-
             } else {
                 branchRows = `
                     <tr>
@@ -195,7 +212,6 @@ block scripts
         });
     }
 
-    // ISSUE
     function openIssue(assetId) {
         $('#issue_asset_id').val(assetId);
         loadEmployees();
@@ -204,21 +220,17 @@ block scripts
 
     function loadEmployees() {
         $.get('/employees', function (data) {
-
             let options = '<option value="">Select Employee</option>';
-
             data.forEach(e => {
                 options += `<option value="${e.employee_id}">
                     ${e.first_name} ${e.last_name}
                 </option>`;
             });
-
             $('#employee_id').html(options);
         });
     }
 
     function issueAsset() {
-
         let data = {
             asset_id: $('#issue_asset_id').val(),
             employee_id: $('#employee_id').val(),
@@ -231,37 +243,29 @@ block scripts
         }
 
         $.post('/asset-transaction/issue', data, function () {
-
             alert("Asset Issued Successfully");
-
             $('#issueModal').modal('hide');
             loadStock();
-
         }).fail(function (err) {
             alert(err.responseJSON?.message || "Error issuing asset");
         });
     }
 
-    // RETURN
     function openReturn(assetId) {
         $('#return_asset_id').val(assetId);
         $('#returnModal').modal('show');
     }
 
     function returnAsset() {
-
         let data = {
             asset_id: $('#return_asset_id').val(),
             remarks: $('#return_remarks').val()
         };
 
         $.post('/asset-transaction/return', data, function () {
-
             alert("Asset Returned Successfully");
-
             $('#returnModal').modal('hide');
             loadStock();
-
         }).fail(function (err) {
             alert(err.responseJSON?.message || "Error returning asset");
         });
@@ -273,26 +277,67 @@ block scripts
     }
 
     function scrapAsset() {
-
         let data = {
             asset_id: $('#scrap_asset_id').val(),
             remarks: $('#scrap_remarks').val()
         };
 
         $.post('/asset-transaction/scrap', data, function () {
-
             alert("Asset Scrapped Successfully");
-
             $('#scrapModal').modal('hide');
             loadStock();
-
         }).fail(function (err) {
             alert(err.responseJSON?.message || "Error");
         });
     }
 
+    function viewHistory(assetId) {
 
-    // RESET MODALS
+        $.get('/asset-transaction/history/' + assetId, function (data) {
+
+            let rows = '';
+
+            if (!Array.isArray(data)) {
+                data = [data];
+            }
+
+            if (data.length === 0) {
+                rows = `
+                    <tr>
+                        <td colspan="4" class="text-center">No History</td>
+                    </tr>
+                `;
+            } else {
+                data.forEach(h => {
+
+                    let emp = h.Employee
+                        ? h.Employee.first_name + ' ' + h.Employee.last_name
+                        : '-';
+
+                    rows += `
+                        <tr>
+                            <td>
+                                <span class="badge bg-${
+                                    h.transaction_type === 'issue' ? 'primary' :
+                                    h.transaction_type === 'return' ? 'warning' :
+                                    'danger'
+                                }">
+                                    ${h.transaction_type}
+                                </span>
+                            </td>
+                            <td>${emp}</td>
+                            <td>${new Date(h.transaction_date).toLocaleString()}</td>
+                            <td>${h.remarks || ''}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            $('#historyTable').html(rows);
+            $('#historyModal').modal('show');
+        });
+    }
+
     $('#issueModal').on('hidden.bs.modal', function () {
         $('#issue_asset_id').val('');
         $('#employee_id').val('');

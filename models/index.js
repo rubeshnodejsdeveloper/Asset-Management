@@ -25,5 +25,15 @@ db.Asset.belongsTo(db.AssetCategory, {
 db.Asset.belongsTo(db.Branch, {
   foreignKey: "branch_id"
 });
+db.Asset.hasMany(db.AssetTransaction, {
+  foreignKey: 'asset_id'
+});
 
+db.AssetTransaction.belongsTo(db.Asset, {
+  foreignKey: 'asset_id'
+});
+
+db.AssetTransaction.belongsTo(db.Employee, {
+  foreignKey: 'employee_id'
+});
 module.exports = db;

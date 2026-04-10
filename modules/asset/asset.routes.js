@@ -15,7 +15,9 @@ router.post(
 router.get("/", controller.list);
 
 router.get("/view", (req, res) => {
-    res.render("asset/list");
+    res.render("asset/list",{
+        activePage: "assets"
+    });
 });
 
 module.exports = router;

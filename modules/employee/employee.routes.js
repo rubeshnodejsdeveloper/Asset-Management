@@ -14,7 +14,9 @@ router.get("/", controller.list);
 
 // View
 router.get("/view", (req, res) => {
-  res.render("employee/list");
+  res.render("employee/list",{
+        activePage: "employees"
+    });
 });
 
 module.exports = router;

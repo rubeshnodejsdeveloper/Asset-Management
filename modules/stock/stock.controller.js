@@ -42,5 +42,7 @@ exports.list = async (req, res, next) => {
 };
 
 exports.view = (req, res) => {
-    res.render("stock/list");
+    res.render("stock/list", {
+        activePage: "stock"
+    });
 };

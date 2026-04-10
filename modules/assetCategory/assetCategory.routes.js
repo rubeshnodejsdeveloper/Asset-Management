@@ -13,7 +13,9 @@ router.get("/", controller.list);
 
 // UI
 router.get("/view", (req, res) => {
-    res.render("assetCategory/list");
+    res.render("assetCategory/list",{
+        activePage: "categories"
+    });
 });
 
 module.exports = router;

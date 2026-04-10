@@ -1,0 +1,151 @@
+extends ../layout
+
+block content
+  h2.mb-4.text-center Branch Management
+
+  button.btn.btn-success.mb-3(onclick="openCreate()") + Add Branch
+
+  table.table.table-bordered#branchTable
+    thead
+      tr
+        th ID
+        th Name
+        th Location
+        th Action
+    tbody
+
+  // MODAL
+  #branchModal.modal.fade
+    .modal-dialog
+      .modal-content
+        .modal-header
+          h5.modal-title Branch
+          button.btn-close(type="button", data-bs-dismiss="modal")
+
+        .modal-body
+          input(type="hidden", id="branch_id")
+
+          .mb-3
+            label Name
+            input.form-control(type="text", id="branch_name")
+
+          .mb-3
+            label Location
+            input.form-control(type="text", id="location")
+
+        .modal-footer
+          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Close
+          button.btn.btn-primary(type="button", onclick="saveBranch()") Save
+
+block scripts
+  script.
+    let table;
+
+    $(document).ready(function () {
+        loadBranches();
+    });
+
+    // LOAD BRANCHES 
+    function loadBranches() {
+
+        $.get('/branches', function (data) {
+
+            let rows = '';
+
+            data.forEach(b => {
+                rows += `
+                    <tr>
+                        <td>${b.branch_id}</td>
+                        <td>${b.branch_name}</td>
+                        <td>${b.location}</td>
+                        <td>
+                            <button class="btn btn-sm btn-warning" onclick="editBranch(${b.branch_id})">Edit</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            // destroy DataTable safely
+            if ($.fn.DataTable.isDataTable('#branchTable')) {
+                $('#branchTable').DataTable().destroy();
+            }
+
+            $('#branchTable tbody').html(rows);
+
+            table = $('#branchTable').DataTable({
+                pageLength: 10
+            });
+        });
+    }
+
+    // OPEN CREATE (FIXED)
+    function openCreate() {
+        $('#branch_id').val('');
+        $('#branch_name').val('');
+        $('#location').val('');
+
+        const modal = new bootstrap.Modal(document.getElementById('branchModal'));
+        modal.show();
+    }
+
+    // SAVE (CREATE / UPDATE)
+    function saveBranch() {
+
+        let id = $('#branch_id').val();
+
+        let data = {
+            branch_name: $('#branch_name').val(),
+            location: $('#location').val()
+        };
+
+        if (!data.branch_name) {
+            alert("Branch name required");
+            return;
+        }
+
+        if (id) {
+            // UPDATE
+            $.ajax({
+                url: '/branches/branch-management/' + id,
+                type: 'PUT',
+                data: data,
+                success: function () {
+                    alert("Updated Successfully");
+
+                    bootstrap.Modal.getInstance(
+                        document.getElementById('branchModal')
+                    ).hide();
+
+                    loadBranches(); 
+                }
+            });
+        } else {
+            // CREATE
+            $.post('/branches/branch-management', data, function () {
+                alert("Created Successfully");
+
+                bootstrap.Modal.getInstance(
+                    document.getElementById('branchModal')
+                ).hide();
+
+                loadBranches(); 
+            });
+        }
+    }
+
+    // EDIT 
+    function editBranch(id) {
+
+        $.get('/branches/branch-management/' + id, function (b) {
+
+            $('#branch_id').val(b.branch_id);
+            $('#branch_name').val(b.branch_name);
+            $('#location').val(b.location);
+
+            const modal = new bootstrap.Modal(
+                document.getElementById('branchModal')
+            );
+
+            modal.show(); 
+        });
+    }
