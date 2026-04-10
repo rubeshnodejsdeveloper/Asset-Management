@@ -13,7 +13,9 @@ exports.create = async (data) => {
         throw new Error("Serial number already exists");
     }
 
-    if (data.purchase_price) {
+    if (data.purchase_price === "" || data.purchase_price === undefined) {
+        data.purchase_price = null; // ✅ FIX
+    } else {
         data.purchase_price = parseFloat(data.purchase_price);
     }
 
@@ -45,7 +47,9 @@ exports.update = async (id, data) => {
     }
 
     // SAFE NUMBER
-    if (data.purchase_price !== undefined && data.purchase_price !== "") {
+    if (data.purchase_price === "" || data.purchase_price === undefined) {
+        data.purchase_price = null; // ✅ FIX
+    } else {
         data.purchase_price = parseFloat(data.purchase_price);
     }
 

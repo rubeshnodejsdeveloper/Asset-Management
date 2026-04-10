@@ -5,7 +5,7 @@ const schema = {
   serial_number: Joi.string().required(),
   make: Joi.string().allow("", null),
   model: Joi.string().allow("", null),
-  purchase_price: Joi.number().optional(),
+  purchase_price: Joi.number().precision(2).allow(null, "").optional(),
   branch_id: Joi.number().allow(null),
   status: Joi.string().valid("in_stock", "issued", "scrap")
 };

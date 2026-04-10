@@ -9,6 +9,7 @@
         form#assetForm(enctype="multipart/form-data")
 
           input(type="hidden", id="asset_id")
+          input(type="hidden", id="existing_file")
 
           .mb-3
             label Serial Number
@@ -34,9 +35,15 @@
             label Purchase Price
             input.form-control(type="number", id="purchase_price", name="purchase_price", step="0.01")
 
+          // 🔥 FILE PREVIEW SECTION
+          .mb-3#filePreviewContainer(style="display:none;")
+            label Current File
+            br
+            button.btn.btn-sm.btn-warning(type="button", onclick="previewFile()") View File
+
           .mb-3
-            label File
-            input.form-control(type="file", name="asset_file")
+            label Replace File
+            input.form-control(type="file", name="asset_file", id="asset_file")
 
       .modal-footer
         button.btn.btn-secondary(data-bs-dismiss="modal") Close
@@ -49,9 +56,15 @@ block scripts
 
     function openModal() {
         isEdit = false;
+
         $('#modalTitle').text("Add Asset");
         $('#assetForm')[0].reset();
+
         $('#asset_id').val('');
+        $('#existing_file').val('');
+
+        $('#filePreviewContainer').hide();
+
         $('#assetModal').modal('show');
     }
 
@@ -68,10 +81,36 @@ block scripts
         $('#branch_id').val(asset.branch_id);
         $('#purchase_price').val(asset.purchase_price);
 
+        // 🔥 HANDLE EXISTING FILE
+        if (asset.asset_file) {
+            $('#existing_file').val(asset.asset_file);
+            $('#filePreviewContainer').show();
+        } else {
+            $('#existing_file').val('');
+            $('#filePreviewContainer').hide();
+        }
+
         $('#assetModal').modal('show');
     }
 
+    // 🔥 PREVIEW FILE
+    function previewFile() {
+        let filePath = $('#existing_file').val();
+        if (filePath) {
+            window.open('/' + filePath, '_blank');
+        }
+    }
+
     function saveAsset() {
+
+          let serial = $('#serial_number').val();
+
+    // ✅ SERIAL VALIDATION (CRITICAL FIX)
+    if (!serial || serial.trim() === '') {
+        alert("Serial Number is required");
+        $('#serial_number').focus();
+        return;
+    }
 
         let form = $('#assetForm')[0];
         let formData = new FormData(form);
@@ -86,18 +125,25 @@ block scripts
         formData.set("asset_category_id", Number(categoryId));
 
         let assetId = $('#asset_id').val();
+        let existingFile = $('#existing_file').val();
 
         let url = '/assets';
         let method = 'POST';
 
-        // ⚠️ IMPORTANT FIX (method override style)
+        // 🔥 EDIT MODE
         if (isEdit && assetId) {
             url = '/assets/' + assetId + '?_method=PUT';
         }
 
+        // 🔥 KEEP OLD FILE IF NO NEW FILE SELECTED
+        let newFile = $('#asset_file')[0].files[0];
+        if (!newFile && existingFile) {
+            formData.append("asset_file", existingFile);
+        }
+
         $.ajax({
             url,
-            method: 'POST', // ALWAYS POST (important)
+            method: 'POST',
             data: formData,
             processData: false,
             contentType: false,
