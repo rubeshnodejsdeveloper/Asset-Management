@@ -1,10 +1,8 @@
 const service = require("./asset.service");
-const upload = require("../../middlewares/upload.middleware"); // ✅ ADD THIS
+const upload = require("../../middlewares/upload.middleware");
 const multer = require("multer");
 
-// =========================
 // CREATE
-// =========================
 exports.create = (req, res) => {
 
   upload.single("asset_file")(req, res, async function (err) {
@@ -35,16 +33,13 @@ exports.create = (req, res) => {
       res.json(result);
 
     } catch (error) {
-      console.error("CREATE ERROR:", error);
       res.status(400).json({ message: error.message });
     }
 
   });
 };
 
-// =========================
 // UPDATE
-// =========================
 exports.update = (req, res) => {
 
   upload.single("asset_file")(req, res, async function (err) {
@@ -75,22 +70,18 @@ exports.update = (req, res) => {
       res.json(result);
 
     } catch (error) {
-      console.error("UPDATE ERROR:", error);
       res.status(400).json({ message: error.message });
     }
 
   });
 };
 
-// =========================
 // LIST
-// =========================
 exports.list = async (req, res) => {
   try {
     const data = await service.getAll(req.query);
     res.json(data);
   } catch (err) {
-    console.error("LIST ERROR:", err);
     res.status(500).json({ message: err.message });
   }
 };

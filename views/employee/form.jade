@@ -39,51 +39,62 @@
         button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Close
         button.btn.btn-success(type="button", onclick="saveEmployee()") Save
 
+
 script.
   function saveEmployee() {
-    const email = $('#email').val();
-    const firstName = $('#first_name').val();
-
-    if (!firstName || firstName.length < 2) {
-        alert("First name must be at least 2 characters");
-        return;
-    }
-
-    if (!email.includes("@")) {
-        alert("Enter valid email");
-        return;
-    }
 
     const id = $('#employeeId').val();
 
     const payload = {
-        first_name: firstName,
+        first_name: $('#first_name').val(),
         last_name: $('#last_name').val(),
-        email: email,
+        email: $('#email').val(),
         phone_number: $('#phone_number').val(),
         designation: $('#designation').val(),
         status: $('#status').val()
     };
 
-      if (id) {
-          $.ajax({
-              url: '/employees/' + id,
-              method: 'PUT',
-              data: payload,
-              success: function () {
-                  $('#employeeModal').modal('hide');
-                  loadEmployees();
-              }
-          });
-      } else {
-          $.ajax({
-              url: '/employees',
-              method: 'POST',
-              data: payload,
-              success: function () {
-                  $('#employeeModal').modal('hide');
-                  loadEmployees();
-              }
-          });
-      }
+    let url = '/employees';
+    let method = 'POST';
+
+    if (id) {
+        url = '/employees/' + id;
+        method = 'PUT';
+    }
+
+    $.ajax({
+        url: url,
+        method: method,
+        data: payload,
+
+        success: function () {
+            $('#employeeModal').modal('hide');
+            $('#employeeForm')[0].reset();
+            loadEmployees();
+        },
+
+        error: function (err) {
+            let message = "Validation Error";
+
+            // SAFE JSON PARSING (FIXES YOUR ISSUE)
+            let res = err.responseJSON;
+
+            if (!res && err.responseText) {
+                try {
+                    res = JSON.parse(err.responseText);
+                } catch (e) {
+                    res = null;
+                }
+            }
+
+            if (res?.errors && res.errors.length) {
+                message = res.errors.join("\n");
+            }
+            else if (res?.message) {
+                message = res.message;
+            }
+
+            alert(message);
+        }
+    });
   }

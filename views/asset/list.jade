@@ -34,14 +34,13 @@ block scripts
     let categories = [];
     let assetsData = [];
 
-    // ✅ SAFE INIT
+    // SAFE INIT
     $(document).ready(async function () {
         try {
             await loadCategories();
             await loadBranches();
             await loadAssets();
         } catch (err) {
-            console.error("INIT ERROR:", err);
         }
     });
 
@@ -97,7 +96,7 @@ block scripts
                     fileBtn = `<button class="btn btn-sm btn-warning" onclick="viewFile('${a.asset_file}')">View</button>`;
                 }
 
-                // 🔥 CRITICAL FIX (NO JSON BREAK)
+                // CRITICAL FIX (NO JSON BREAK)
                 let encoded = encodeURIComponent(JSON.stringify(a));
 
                 rows += `
@@ -127,7 +126,6 @@ block scripts
             });
 
         } catch (err) {
-            console.error("LOAD ASSETS ERROR:", err);
             alert("Failed to load assets");
         }
     }
@@ -139,10 +137,8 @@ block scripts
             if (typeof editAsset === "function") {
                 editAsset(asset);
             } else {
-                console.error("editAsset not found");
             }
         } catch (err) {
-            console.error("EDIT ERROR:", err);
         }
     }
 

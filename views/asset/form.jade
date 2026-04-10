@@ -81,7 +81,7 @@ block scripts
         $('#branch_id').val(asset.branch_id);
         $('#purchase_price').val(asset.purchase_price);
 
-        // 🔥 HANDLE EXISTING FILE
+        // HANDLE EXISTING FILE
         if (asset.asset_file) {
             $('#existing_file').val(asset.asset_file);
             $('#filePreviewContainer').show();
@@ -93,7 +93,7 @@ block scripts
         $('#assetModal').modal('show');
     }
 
-    // 🔥 PREVIEW FILE
+    // PREVIEW FILE
     function previewFile() {
         let filePath = $('#existing_file').val();
         if (filePath) {
@@ -105,7 +105,7 @@ block scripts
 
           let serial = $('#serial_number').val();
 
-    // ✅ SERIAL VALIDATION (CRITICAL FIX)
+    // SERIAL VALIDATION (CRITICAL FIX)
     if (!serial || serial.trim() === '') {
         alert("Serial Number is required");
         $('#serial_number').focus();
@@ -130,12 +130,12 @@ block scripts
         let url = '/assets';
         let method = 'POST';
 
-        // 🔥 EDIT MODE
+        // EDIT MODE
         if (isEdit && assetId) {
             url = '/assets/' + assetId + '?_method=PUT';
         }
 
-        // 🔥 KEEP OLD FILE IF NO NEW FILE SELECTED
+        // KEEP OLD FILE IF NO NEW FILE SELECTED
         let newFile = $('#asset_file')[0].files[0];
         if (!newFile && existingFile) {
             formData.append("asset_file", existingFile);
@@ -153,7 +153,6 @@ block scripts
                 loadAssets();
             },
             error: function (err) {
-                console.error(err);
                 alert(err.responseJSON?.message || "Error");
             }
         });

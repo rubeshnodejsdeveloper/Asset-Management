@@ -66,7 +66,6 @@ block scripts
                 `;
             });
 
-            // destroy DataTable safely
             if ($.fn.DataTable.isDataTable('#branchTable')) {
                 $('#branchTable').DataTable().destroy();
             }
@@ -81,7 +80,7 @@ block scripts
         });
     }
 
-    // OPEN CREATE (FIXED)
+    // OPEN CREATE
     function openCreate() {
         $('#branch_id').val('');
         $('#branch_name').val('');
@@ -96,44 +95,62 @@ block scripts
 
         let id = $('#branch_id').val();
 
-        let data = {
-            branch_name: $('#branch_name').val(),
-            location: $('#location').val()
-        };
+        let branch_name = $('#branch_name').val().trim();
+        let location = $('#location').val().trim();
 
-        if (!data.branch_name) {
-            alert("Branch name required");
+        // 🔥 BASIC FRONTEND VALIDATION (LIGHT ONLY)
+        if (!branch_name) {
+            alert("Branch name is required");
             return;
         }
 
+        if (!location) {
+            alert("Location is required");
+            return;
+        }
+
+        let data = {
+            branch_name,
+            location
+        };
+
+        let url = '/branches/branch-management';
+        let method = 'POST';
+
         if (id) {
-            // UPDATE
-            $.ajax({
-                url: '/branches/branch-management/' + id,
-                type: 'PUT',
-                data: data,
-                success: function () {
-                    alert("Updated Successfully");
+            url = '/branches/branch-management/' + id;
+            method = 'PUT';
+        }
 
-                    bootstrap.Modal.getInstance(
-                        document.getElementById('branchModal')
-                    ).hide();
+        $.ajax({
+            url: url,
+            type: method,
+            data: data,
 
-                    loadBranches(); 
-                }
-            });
-        } else {
-            // CREATE
-            $.post('/branches/branch-management', data, function () {
-                alert("Created Successfully");
+            success: function () {
+                alert(id ? "Updated Successfully" : "Created Successfully");
 
                 bootstrap.Modal.getInstance(
                     document.getElementById('branchModal')
                 ).hide();
 
-                loadBranches(); 
-            });
-        }
+                loadBranches();
+            },
+
+            // IMPORTANT: SHOW JOI ERRORS
+            error: function (err) {
+                let message = "Error";
+
+                if (err.responseJSON?.errors) {
+                    message = err.responseJSON.errors.join("\n");
+                } 
+                else if (err.responseJSON?.message) {
+                    message = err.responseJSON.message;
+                }
+
+                alert(message);
+            }
+        });
     }
 
     // EDIT 

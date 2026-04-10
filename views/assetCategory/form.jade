@@ -24,34 +24,43 @@
 script.
   function saveCategory() {
 
-      const name = $('#category_name').val();
-
-      if (!name || name.length < 2) {
-          alert("Category name must be at least 2 characters");
-          return;
-      }
-
       const id = $('#categoryId').val();
 
       const payload = {
-          category_name: name,
+          category_name: $('#category_name').val(),
           description: $('#description').val()
       };
 
+      let url = '/asset-categories';
+      let method = 'POST';
+
       if (id) {
-          $.ajax({
-              url: '/asset-categories/' + id,
-              method: 'PUT',
-              data: payload,
-              success: function () {
-                  $('#categoryModal').modal('hide');
-                  loadCategories();
-              }
-          });
-      } else {
-          $.post('/asset-categories', payload, function () {
-              $('#categoryModal').modal('hide');
-              loadCategories();
-          });
+          url = '/asset-categories/' + id;
+          method = 'PUT';
       }
+
+      $.ajax({
+          url: url,
+          method: method,
+          data: payload,
+
+          success: function () {
+              $('#categoryModal').modal('hide');
+              $('#categoryForm')[0].reset();
+              loadCategories();
+          },
+
+          error: function (err) {
+              let message = "Error";
+
+              if (err.responseJSON?.errors) {
+                  message = err.responseJSON.errors.join("\n");
+              } 
+              else if (err.responseJSON?.message) {
+                  message = err.responseJSON.message;
+              }
+
+              alert(message);
+          }
+      });
   }
