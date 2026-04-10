@@ -2,35 +2,37 @@
   .modal-dialog
     .modal-content
       .modal-header
-        h5.modal-title Add Asset
+        h5.modal-title#modalTitle Add Asset
         button.btn-close(data-bs-dismiss="modal")
 
       .modal-body
         form#assetForm(enctype="multipart/form-data")
 
+          input(type="hidden", id="asset_id")
+
           .mb-3
             label Serial Number
-            input.form-control(type="text", name="serial_number", required=true)
+            input.form-control(type="text", id="serial_number", name="serial_number", required)
 
           .mb-3
             label Category
-            select.form-select(name="asset_category_id", id="asset_category_id", required=true)
+            select.form-select(name="asset_category_id", id="asset_category_id", required)
 
           .mb-3
             label Make
-            input.form-control(type="text", name="make")
+            input.form-control(type="text", id="make", name="make")
 
           .mb-3
             label Model
-            input.form-control(type="text", name="model")
+            input.form-control(type="text", id="model", name="model")
 
           .mb-3
             label Branch
-            select.form-select(name="branch_id", id="branch_id", required=true)
+            select.form-select(name="branch_id", id="branch_id", required)
 
           .mb-3
             label Purchase Price
-            input.form-control(type="number", name="purchase_price", step="0.01", placeholder="Enter price")
+            input.form-control(type="number", id="purchase_price", name="purchase_price", step="0.01")
 
           .mb-3
             label File
@@ -43,95 +45,70 @@
 
 block scripts
   script.
+    let isEdit = false;
 
     function openModal() {
+        isEdit = false;
+        $('#modalTitle').text("Add Asset");
+        $('#assetForm')[0].reset();
+        $('#asset_id').val('');
         $('#assetModal').modal('show');
     }
 
-    // LOAD BRANCHES (FIXED)
-    function loadBranches() {
-        $.get('/branches', function (data) {
+    function editAsset(asset) {
+        isEdit = true;
 
-            let options = '<option value="">Select Branch</option>';
+        $('#modalTitle').text("Edit Asset");
 
-            data.forEach(b => {
-                options += `<option value="${b.branch_id}">${b.branch_name}</option>`;
-            });
+        $('#asset_id').val(asset.asset_id);
+        $('#serial_number').val(asset.serial_number);
+        $('#asset_category_id').val(asset.asset_category_id);
+        $('#make').val(asset.make);
+        $('#model').val(asset.model);
+        $('#branch_id').val(asset.branch_id);
+        $('#purchase_price').val(asset.purchase_price);
 
-            $('#branch_id').html(options);
-
-            // DO NOT AUTO SELECT (important)
-            // user must select manually OR default via UI
-        });
+        $('#assetModal').modal('show');
     }
 
-    // LOAD CATEGORIES
-    function loadCategories() {
-        $.get('/asset-categories', function (data) {
-
-            let options = '<option value="">Select Category</option>';
-
-            data.forEach(c => {
-                options += `<option value="${c.category_id}">${c.category_name}</option>`;
-            });
-
-            $('#asset_category_id').html(options);
-        });
-    }
-
-    // INIT
-    $(document).ready(function () {
-        loadCategories();
-        loadBranches();
-    });
-
-    // SAVE ASSET (FINAL FIX)
     function saveAsset() {
 
         let form = $('#assetForm')[0];
         let formData = new FormData(form);
 
-        // GET VALUES DIRECTLY
         let branchId = $('#branch_id').val();
         let categoryId = $('#asset_category_id').val();
 
-        // VALIDATION
-        if (!categoryId) {
-            alert("Please select category");
-            return;
-        }
+        if (!categoryId) return alert("Select category");
+        if (!branchId) return alert("Select branch");
 
-        if (!branchId) {
-            alert("Please select branch");
-            return;
-        }
+        formData.set("branch_id", Number(branchId));
+        formData.set("asset_category_id", Number(categoryId));
 
-        // FORCE APPEND (CRITICAL FIX)
-        formData.set("branch_id", branchId);
-        formData.set("asset_category_id", categoryId);
+        let assetId = $('#asset_id').val();
+
+        let url = '/assets';
+        let method = 'POST';
+
+        // ⚠️ IMPORTANT FIX (method override style)
+        if (isEdit && assetId) {
+            url = '/assets/' + assetId + '?_method=PUT';
+        }
 
         $.ajax({
-            url: '/assets',
-            method: 'POST',
+            url,
+            method: 'POST', // ALWAYS POST (important)
             data: formData,
             processData: false,
             contentType: false,
             success: function () {
-
-                form.reset();
-                $('input[type="file"]').val('');
-
-                loadCategories();
-                loadBranches();
-
                 $('#assetModal').modal('hide');
-
-                if (typeof loadAssets === "function") {
-                    loadAssets();
-                }
+                form.reset();
+                loadAssets();
             },
             error: function (err) {
-                alert("Error saving asset");
+                console.error(err);
+                alert(err.responseJSON?.message || "Error");
             }
         });
-    } 
+    }

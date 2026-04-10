@@ -3,7 +3,7 @@ const controller = require("./asset.controller");
 const upload = require("../../middlewares/upload.middleware");
 const validate = require("../../middlewares/validation.middleware");
 
-const { createSchema } = require("./asset.validation");
+const { createSchema, updateSchema } = require("./asset.validation");
 
 router.post(
   "/",
@@ -12,12 +12,18 @@ router.post(
   controller.create
 );
 
+// ⚠️ IMPORTANT: method override support
+router.post(
+  "/:id",
+  upload.single("asset_file"),
+  validate(updateSchema),
+  controller.update
+);
+
 router.get("/", controller.list);
 
 router.get("/view", (req, res) => {
-    res.render("asset/list",{
-        activePage: "assets"
-    });
+  res.render("asset/list", { activePage: "assets" });
 });
 
 module.exports = router;

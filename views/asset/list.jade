@@ -3,7 +3,6 @@ extends ../layout
 block content
   h2.text-center Asset Management
 
-
   .mb-3.d-flex.justify-content-between.align-items-center
     button.btn.btn-primary(onclick="openModal()") Add Asset
 
@@ -14,7 +13,7 @@ block content
       option(value="scrap") Scrap
 
   .table-responsive
-    table#assetTable.table.table-striped.table-hover.align-middle
+    table#assetTable.table.table-striped.table-hover.align-middle(style="width:100%")
       thead.table-dark
         tr
           th ID
@@ -22,43 +21,67 @@ block content
           th Category
           th Status
           th File
-        tbody
+          th Action
+      tbody
 
+  // include modal form (IMPORTANT)
   include form
+
 
 block scripts
   script.
-    let table;
+    let table = null;
+    let categories = [];
+    let assetsData = [];
 
-    $(document).ready(function () {
-        loadCategories();
-        loadAssets();
-        loadBranches();
+    // ✅ SAFE INIT
+    $(document).ready(async function () {
+        try {
+            await loadCategories();
+            await loadBranches();
+            await loadAssets();
+        } catch (err) {
+            console.error("INIT ERROR:", err);
+        }
     });
 
-    function loadAssets() {
+    // LOAD ASSETS (SAFE VERSION)
+    async function loadAssets() {
 
-        let status = $('#statusFilter').val();
+        try {
+            let status = $('#statusFilter').val();
 
-        $.get('/assets', { status }, function (data) {
+            let params = {};
 
-            if (table) table.destroy();
+            if (status) {
+                params.status = status;
+            }
+
+            const data = await $.get('/assets', params);
+
+            assetsData = data || [];
+
+            // SAFE DESTROY
+            if ($.fn.DataTable.isDataTable('#assetTable')) {
+                $('#assetTable').DataTable().clear().destroy();
+            }
 
             let rows = '';
 
-            data.forEach(a => {
+            assetsData.forEach(a => {
 
-                // CATEGORY NAME
-                let categoryName = '';
+                // SAFE CATEGORY
+                let categoryName = 'N/A';
 
-                const cat = categories.find(c =>
-                    Number(c.category_id) === Number(a.asset_category_id)
-                );
+                if (categories && categories.length) {
+                    const cat = categories.find(c =>
+                        Number(c.category_id) === Number(a.asset_category_id)
+                    );
+                    categoryName = cat ? cat.category_name : 'N/A';
+                }
 
-                categoryName = cat ? cat.category_name : 'N/A';
-
-                // STATUS BADGE
-                let statusBadge = '';
+                // SAFE STATUS
+                let statusBadge = '<span class="badge bg-secondary">Unknown</span>';
 
                 if (a.status === 'in_stock') {
                     statusBadge = '<span class="badge bg-success">Stock</span>';
@@ -68,60 +91,103 @@ block scripts
                     statusBadge = '<span class="badge bg-danger">Scrap</span>';
                 }
 
+                // SAFE FILE BUTTON
+                let fileBtn = '';
+                if (a.asset_file) {
+                    fileBtn = `<button class="btn btn-sm btn-warning" onclick="viewFile('${a.asset_file}')">View</button>`;
+                }
+
+                // 🔥 CRITICAL FIX (NO JSON BREAK)
+                let encoded = encodeURIComponent(JSON.stringify(a));
+
                 rows += `
                     <tr>
-                        <td>${a.asset_id}</td>
-                        <td>${a.serial_number}</td>
+                        <td>${a.asset_id || ''}</td>
+                        <td>${a.serial_number || ''}</td>
                         <td>${categoryName}</td>
                         <td>${statusBadge}</td>
+                        <td>${fileBtn}</td>
                         <td>
-                            ${a.asset_file 
-                                ? `<button class="btn btn-sm btn-warning" onclick="viewFile('${a.asset_file}')">View</button>` 
-                                : ''
-                            }
+                            <button class="btn btn-sm btn-info"
+                                onclick="handleEdit('${encoded}')">
+                                Edit
+                            </button>
                         </td>
                     </tr>
                 `;
             });
 
             $('#assetTable tbody').html(rows);
+
+            // SAFE INIT DATATABLE
             table = $('#assetTable').DataTable({
                 responsive: true,
                 autoWidth: false,
                 pageLength: 10
             });
-        });
+
+        } catch (err) {
+            console.error("LOAD ASSETS ERROR:", err);
+            alert("Failed to load assets");
+        }
     }
 
-    let categories = [];
+    // HANDLE EDIT (SAFE)
+    function handleEdit(encoded) {
+        try {
+            const asset = JSON.parse(decodeURIComponent(encoded));
+            if (typeof editAsset === "function") {
+                editAsset(asset);
+            } else {
+                console.error("editAsset not found");
+            }
+        } catch (err) {
+            console.error("EDIT ERROR:", err);
+        }
+    }
 
+    // LOAD CATEGORIES (SAFE)
     function loadCategories() {
-        $.get('/asset-categories', function (data) {
-            categories = data;
+        return new Promise((resolve, reject) => {
+            $.get('/asset-categories', function (data) {
 
-            let options = '<option value="">Select Category</option>';
+                categories = data || [];
 
-            data.forEach(c => {
-                options += `<option value="${c.category_id}">${c.category_name}</option>`;
-            });
+                let options = '<option value="">Select Category</option>';
 
-            $('#asset_category_id').html(options);
+                categories.forEach(c => {
+                    options += `<option value="${c.category_id}">${c.category_name}</option>`;
+                });
+
+                $('#asset_category_id').html(options);
+
+                resolve();
+
+            }).fail(reject);
         });
     }
 
+    // VIEW FILE
     function viewFile(path) {
+        if (!path) return;
         window.open('/' + path, '_blank');
     }
 
+    // LOAD BRANCHES (SAFE)
     function loadBranches() {
-        $.get('/branches', function (data) {
+        return new Promise((resolve, reject) => {
+            $.get('/branches', function (data) {
 
-            let options = '<option value="">Select Branch</option>';
+                let options = '<option value="">Select Branch</option>';
 
-            data.forEach(b => {
-                options += `<option value="${b.branch_id}">${b.branch_name}</option>`;
-            });
+                (data || []).forEach(b => {
+                    options += `<option value="${b.branch_id}">${b.branch_name}</option>`;
+                });
 
-            $('#branch_id').html(options);
+                $('#branch_id').html(options);
+
+                resolve();
+
+            }).fail(reject);
         });
-    }    
+    }

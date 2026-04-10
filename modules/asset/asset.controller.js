@@ -1,44 +1,49 @@
 const service = require("./asset.service");
-const logger = require("../../utils/logger");
 
-exports.create = async (req, res, next) => {
-    try {
+exports.create = async (req, res) => {
+  try {
+    const data = req.body;
 
-        // IMPORTANT: clone body
-        let data = { ...req.body };
-
-        // FORCE ADD branch_id (CRITICAL FIX)
-        data.branch_id = req.body.branch_id || req.body['branch_id'];
-
-        // Handle empty
-        if (!data.branch_id || data.branch_id === "") {
-            data.branch_id = null;
-        } else {
-            data.branch_id = parseInt(data.branch_id);
-        }
-
-        if (data.purchase_price) {
-            data.purchase_price = parseFloat(data.purchase_price);
-        }
-
-        if (req.file) {
-            data.asset_file = req.file.path;
-        }
-
-        const result = await service.create(data);
-
-        res.json({ success: true, data: result });
-
-    } catch (err) {
-        next(err);
+    if (req.file) {
+      data.asset_file = req.file.path;
     }
+
+    const result = await service.create(data);
+    res.json(result);
+
+  } catch (err) {
+    console.error("CREATE ERROR:", err);
+    res.status(400).json({ message: err.message });
+  }
 };
 
-exports.list = async (req, res, next) => {
-    try {
-        const data = await service.getAll(req.query);
-        res.json(data);
-    } catch (err) {
-        next(err);
+exports.update = async (req, res) => {
+  try {
+    const data = req.body;
+
+    if (req.file) {
+      data.asset_file = req.file.path;
     }
+
+    const result = await service.update(req.params.id, data);
+    res.json(result);
+
+  } catch (err) {
+    console.error("UPDATE ERROR:", err);
+    res.status(400).json({ message: err.message });
+  }
+};
+
+// 🔥 FIXED LIST (IMPORTANT)
+exports.list = async (req, res) => {
+  try {
+    const data = await service.getAll(req.query);
+    res.json(data);
+  } catch (err) {
+    console.error("LIST ERROR:", err); // 👈 THIS WILL SHOW REAL ERROR
+    res.status(500).json({
+      message: "Failed to fetch assets",
+      error: err.message
+    });
+  }
 };
