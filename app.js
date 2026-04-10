@@ -18,6 +18,8 @@ const assetCategoryRoutes = require("./modules/assetCategory/assetCategory.route
 const assetRoutes = require("./modules/asset/asset.routes");
 const stockRoutes = require("./modules/stock/stock.routes");
 const branchRoutes = require("./modules/branch/branch.routes");
+const assetTransactionRoutes = require('./modules/assetTransaction/assetTransaction.routes');
+
 
 
 
@@ -26,6 +28,7 @@ app.use("/asset-categories", assetCategoryRoutes);
 app.use("/assets", assetRoutes);
 app.use("/stock", stockRoutes);
 app.use("/branches", branchRoutes);
+app.use('/asset-transaction', assetTransactionRoutes);
 
 app.use(errorHandler);
 

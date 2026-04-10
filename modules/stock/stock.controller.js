@@ -20,14 +20,14 @@ exports.getStock = async () => {
         }]
     });
 
-    // ✅ FIX: PROPER TOTAL VALUE CALCULATION
+    //PROPER TOTAL VALUE CALCULATION
     const totalValue = await Asset.sum("purchase_price", {
         where: { status: "in_stock" }
     });
 
     return {
         assets,
-        totalValue: Number(totalValue || 0), // 🔥 FIX
+        totalValue: Number(totalValue || 0), 
         totalCount: assets.length
     };
 };

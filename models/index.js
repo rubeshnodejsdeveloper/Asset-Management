@@ -18,10 +18,12 @@ db.Employee = require("../modules/employee/employee.model")(sequelize, Sequelize
 db.AssetCategory = require("../modules/assetCategory/assetCategory.model")(sequelize, Sequelize);
 db.Asset = require("../modules/asset/asset.model")(sequelize, Sequelize);
 db.Branch = require("../modules/branch/branch.model")(sequelize, Sequelize);
+db.AssetTransaction = require("../modules/assetTransaction/assetTransaction.model")(sequelize, Sequelize);
 db.Asset.belongsTo(db.AssetCategory, {
   foreignKey: "asset_category_id"
 });
 db.Asset.belongsTo(db.Branch, {
   foreignKey: "branch_id"
 });
+
 module.exports = db;

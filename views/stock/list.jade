@@ -24,10 +24,11 @@ block content
         th Serial
         th Category
         th Price
+        th Action
     tbody
     tfoot
       tr
-        th(colspan="3") Total
+        th(colspan="4") Total
         th#footerTotal
 
   h4.mt-4 Branch Wise Summary
@@ -39,6 +40,31 @@ block content
         th Count
         th Total Value
     tbody#branchTable
+
+  // ISSUE MODAL
+  #issueModal.modal.fade
+    .modal-dialog
+      .modal-content
+        .modal-header
+          h5.modal-title Issue Asset
+          button.btn-close(type="button", data-bs-dismiss="modal")
+
+        .modal-body
+
+          // hidden asset id
+          input(type="hidden", id="issue_asset_id")
+
+          .mb-3
+            label Employee
+            select.form-select(id="employee_id")
+
+          .mb-3
+            label Remarks
+            textarea.form-control(id="remarks")
+
+        .modal-footer
+          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Close
+          button.btn.btn-success(type="button", onclick="issueAsset()") Issue
 
 block scripts
   script.
@@ -70,22 +96,25 @@ block scripts
                 rows += `
                     <tr>
                         <td>${a.asset_id}</td>
-                        <td>${a.serial_number}</td>
+                        <td>${a.serial_number || ''}</td>
                         <td>${a.AssetCategory ? a.AssetCategory.category_name : ''}</td>
                         <td>${price.toFixed(2)}</td>
+                        <td>
+                          <button class="btn btn-sm btn-primary" onclick="openIssue(${a.asset_id})">
+                            Issue
+                          </button>
+                        </td>
                     </tr>
                 `;
             });
 
             $('#stockTable tbody').html(rows);
 
-            // DASHBOARD VALUES
+            // DASHBOARD
             $('#totalCount').text(data.totalCount || 0);
-            $('#totalValue').text(
-                isNaN(parseFloat(data.totalValue)) 
-                ? '0.00' 
-                : parseFloat(data.totalValue).toFixed(2)
-            );
+
+            let totalValue = parseFloat(data.totalValue);
+            $('#totalValue').text(isNaN(totalValue) ? '0.00' : totalValue.toFixed(2));
 
             $('#footerTotal').text(total.toFixed(2));
 
@@ -95,8 +124,7 @@ block scripts
                 pageLength: 10
             });
 
-            // BRANCH TABLE (FIXED)
-
+            // BRANCH TABLE
             let branchRows = '';
 
             if (data.branchTotals && data.branchTotals.length > 0) {
@@ -121,5 +149,60 @@ block scripts
             }
 
             $('#branchTable').html(branchRows);
+        });
+    }
+
+    // OPEN ISSUE MODAL
+    function openIssue(assetId) {
+        $('#issue_asset_id').val(assetId);
+        loadEmployees();
+        $('#issueModal').modal('show');
+    }
+
+    // LOAD EMPLOYEES
+    function loadEmployees() {
+        $.get('/employees', function (data) {
+
+            let options = '<option value="">Select Employee</option>';
+
+            data.forEach(e => {
+                options += `<option value="${e.employee_id}">
+                    ${e.first_name} ${e.last_name}
+                </option>`;
+            });
+
+            $('#employee_id').html(options);
+        });
+    }
+
+    // ISSUE API CALL
+    function issueAsset() {
+
+        let data = {
+            asset_id: $('#issue_asset_id').val(),
+            employee_id: $('#employee_id').val(),
+            remarks: $('#remarks').val()
+        };
+
+        if (!data.employee_id) {
+            alert("Please select employee");
+            return;
+        }
+
+        $.post('/asset-transaction/issue', data, function () {
+
+            alert("Asset Issued Successfully");
+
+            // CLEAR FORM FIELDS
+            $('#issue_asset_id').val('');
+            $('#employee_id').val('');
+            $('#remarks').val('');
+
+            $('#issueModal').modal('hide');
+
+            loadStock(); // refresh table
+        }).fail(function (err) {
+
+            alert(err.responseJSON?.message || "Error issuing asset");
         });
     }
