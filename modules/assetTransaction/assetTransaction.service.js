@@ -42,3 +42,47 @@ exports.issueAsset = async (data) => {
         throw err;
     }
 };
+
+exports.returnAsset = async (data) => {
+
+    const t = await sequelize.transaction();
+
+    try {
+        const { asset_id, remarks } = data;
+
+        const asset = await Asset.findByPk(asset_id, { transaction: t });
+
+        if (!asset) {
+            throw new Error('Asset not found');
+        }
+
+        // ❌ prevent wrong return
+        if (asset.status !== 'issued') {
+            throw new Error('Asset is not issued');
+        }
+
+        const employee_id = asset.current_holder_id;
+
+        // update asset
+        await asset.update({
+            status: 'in_stock',
+            current_holder_id: null
+        }, { transaction: t });
+
+        // transaction entry
+        await AssetTransaction.create({
+            asset_id,
+            employee_id,
+            transaction_type: 'return',
+            remarks
+        }, { transaction: t });
+
+        await t.commit();
+
+        return { message: 'Asset returned successfully' };
+
+    } catch (err) {
+        await t.rollback();
+        throw err;
+    }
+};

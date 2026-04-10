@@ -50,8 +50,6 @@ block content
           button.btn-close(type="button", data-bs-dismiss="modal")
 
         .modal-body
-
-          // hidden asset id
           input(type="hidden", id="issue_asset_id")
 
           .mb-3
@@ -65,6 +63,25 @@ block content
         .modal-footer
           button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Close
           button.btn.btn-success(type="button", onclick="issueAsset()") Issue
+
+  // RETURN MODAL
+  #returnModal.modal.fade
+    .modal-dialog
+      .modal-content
+        .modal-header
+          h5.modal-title Return Asset
+          button.btn-close(type="button", data-bs-dismiss="modal")
+
+        .modal-body
+          input(type="hidden", id="return_asset_id")
+
+          .mb-3
+            label Remarks
+            textarea.form-control(id="return_remarks")
+
+        .modal-footer
+          button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Close
+          button.btn.btn-warning(type="button", onclick="returnAsset()") Return
 
 block scripts
   script.
@@ -85,7 +102,6 @@ block scripts
             let rows = '';
             let total = 0;
 
-            // ASSET TABLE
             data.assets.forEach(a => {
 
                 let price = parseFloat(a.purchase_price);
@@ -93,24 +109,28 @@ block scripts
 
                 total += price;
 
+                // ✅ CONDITIONAL BUTTON
+                let actionBtn = '';
+
+                if (a.status === 'in_stock') {
+                    actionBtn = `<button class="btn btn-sm btn-primary" onclick="openIssue(${a.asset_id})">Issue</button>`;
+                } else if (a.status === 'issued') {
+                    actionBtn = `<button class="btn btn-sm btn-warning" onclick="openReturn(${a.asset_id})">Return</button>`;
+                }
+
                 rows += `
                     <tr>
                         <td>${a.asset_id}</td>
                         <td>${a.serial_number || ''}</td>
                         <td>${a.AssetCategory ? a.AssetCategory.category_name : ''}</td>
                         <td>${price.toFixed(2)}</td>
-                        <td>
-                          <button class="btn btn-sm btn-primary" onclick="openIssue(${a.asset_id})">
-                            Issue
-                          </button>
-                        </td>
+                        <td>${actionBtn}</td>
                     </tr>
                 `;
             });
 
             $('#stockTable tbody').html(rows);
 
-            // DASHBOARD
             $('#totalCount').text(data.totalCount || 0);
 
             let totalValue = parseFloat(data.totalValue);
@@ -118,19 +138,16 @@ block scripts
 
             $('#footerTotal').text(total.toFixed(2));
 
-            // DATATABLE
             table = $('#stockTable').DataTable({
                 destroy: true,
                 pageLength: 10
             });
 
-            // BRANCH TABLE
             let branchRows = '';
 
             if (data.branchTotals && data.branchTotals.length > 0) {
 
                 data.branchTotals.forEach(b => {
-
                     branchRows += `
                         <tr>
                             <td>${b.branch_name}</td>
@@ -152,14 +169,13 @@ block scripts
         });
     }
 
-    // OPEN ISSUE MODAL
+    // ISSUE
     function openIssue(assetId) {
         $('#issue_asset_id').val(assetId);
         loadEmployees();
         $('#issueModal').modal('show');
     }
 
-    // LOAD EMPLOYEES
     function loadEmployees() {
         $.get('/employees', function (data) {
 
@@ -175,7 +191,6 @@ block scripts
         });
     }
 
-    // ISSUE API CALL
     function issueAsset() {
 
         let data = {
@@ -193,16 +208,47 @@ block scripts
 
             alert("Asset Issued Successfully");
 
-            // CLEAR FORM FIELDS
-            $('#issue_asset_id').val('');
-            $('#employee_id').val('');
-            $('#remarks').val('');
-
             $('#issueModal').modal('hide');
+            loadStock();
 
-            loadStock(); // refresh table
         }).fail(function (err) {
-
             alert(err.responseJSON?.message || "Error issuing asset");
         });
     }
+
+    // RETURN
+    function openReturn(assetId) {
+        $('#return_asset_id').val(assetId);
+        $('#returnModal').modal('show');
+    }
+
+    function returnAsset() {
+
+        let data = {
+            asset_id: $('#return_asset_id').val(),
+            remarks: $('#return_remarks').val()
+        };
+
+        $.post('/asset-transaction/return', data, function () {
+
+            alert("Asset Returned Successfully");
+
+            $('#returnModal').modal('hide');
+            loadStock();
+
+        }).fail(function (err) {
+            alert(err.responseJSON?.message || "Error returning asset");
+        });
+    }
+
+    // RESET MODALS
+    $('#issueModal').on('hidden.bs.modal', function () {
+        $('#issue_asset_id').val('');
+        $('#employee_id').val('');
+        $('#remarks').val('');
+    });
+
+    $('#returnModal').on('hidden.bs.modal', function () {
+        $('#return_asset_id').val('');
+        $('#return_remarks').val('');
+    });

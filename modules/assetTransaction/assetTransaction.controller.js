@@ -16,3 +16,20 @@ exports.issue = async (req, res, next) => {
         next(err);
     }
 };
+
+exports.return = async (req, res, next) => {
+    try {
+
+        console.log("Return Request:", req.body);
+
+        const result = await service.returnAsset(req.body);
+
+        res.json({
+            success: true,
+            message: result.message
+        });
+
+    } catch (err) {
+        next(err);
+    }
+};

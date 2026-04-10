@@ -6,6 +6,12 @@ const issueSchema = Joi.object({
     remarks: Joi.string().allow('', null)
 });
 
+const returnSchema = Joi.object({
+    asset_id: Joi.number().required(),
+    remarks: Joi.string().allow('', null)
+});
+
 module.exports = {
-    issueSchema
+    issueSchema,
+    returnSchema
 };
