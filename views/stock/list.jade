@@ -83,6 +83,25 @@ block content
           button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Close
           button.btn.btn-warning(type="button", onclick="returnAsset()") Return
 
+  // SCRAP MODAL          
+  #scrapModal.modal.fade
+    .modal-dialog
+      .modal-content
+        .modal-header
+            h5.modal-title Scrap Asset
+            button.btn-close(type="button", data-bs-dismiss="modal")
+
+        .modal-body
+            input(type="hidden", id="scrap_asset_id")
+
+            .mb-3
+            label Reason
+            textarea.form-control(id="scrap_remarks")
+
+        .modal-footer
+            button.btn.btn-secondary(type="button", data-bs-dismiss="modal") Close
+            button.btn.btn-danger(type="button", onclick="scrapAsset()") Scrap
+
 block scripts
   script.
     let table;
@@ -109,13 +128,20 @@ block scripts
 
                 total += price;
 
-                // ✅ CONDITIONAL BUTTON
+                // CONDITIONAL BUTTON
                 let actionBtn = '';
 
                 if (a.status === 'in_stock') {
-                    actionBtn = `<button class="btn btn-sm btn-primary" onclick="openIssue(${a.asset_id})">Issue</button>`;
-                } else if (a.status === 'issued') {
-                    actionBtn = `<button class="btn btn-sm btn-warning" onclick="openReturn(${a.asset_id})">Return</button>`;
+                    actionBtn = `
+                        <button class="btn btn-sm btn-primary" onclick="openIssue(${a.asset_id})">Issue</button>
+                        <button class="btn btn-sm btn-danger" onclick="openScrap(${a.asset_id})">Scrap</button>
+                    `;
+                } 
+                else if (a.status === 'issued') {
+                    actionBtn = `
+                        <button class="btn btn-sm btn-warning" onclick="openReturn(${a.asset_id})">Return</button>
+                        <button class="btn btn-sm btn-danger" onclick="openScrap(${a.asset_id})">Scrap</button>
+                    `;
                 }
 
                 rows += `
@@ -241,6 +267,31 @@ block scripts
         });
     }
 
+    function openScrap(assetId) {
+        $('#scrap_asset_id').val(assetId);
+        $('#scrapModal').modal('show');
+    }
+
+    function scrapAsset() {
+
+        let data = {
+            asset_id: $('#scrap_asset_id').val(),
+            remarks: $('#scrap_remarks').val()
+        };
+
+        $.post('/asset-transaction/scrap', data, function () {
+
+            alert("Asset Scrapped Successfully");
+
+            $('#scrapModal').modal('hide');
+            loadStock();
+
+        }).fail(function (err) {
+            alert(err.responseJSON?.message || "Error");
+        });
+    }
+
+
     // RESET MODALS
     $('#issueModal').on('hidden.bs.modal', function () {
         $('#issue_asset_id').val('');
@@ -251,4 +302,9 @@ block scripts
     $('#returnModal').on('hidden.bs.modal', function () {
         $('#return_asset_id').val('');
         $('#return_remarks').val('');
+    });
+
+    $('#scrapModal').on('hidden.bs.modal', function () {
+        $('#scrap_asset_id').val('');
+        $('#scrap_remarks').val('');
     });

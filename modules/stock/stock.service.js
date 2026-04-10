@@ -4,6 +4,9 @@ exports.getStock = async () => {
 
     // STEP 1: GET STOCK ASSETS (NO GROUP, NO COMPLEX QUERY)
     const assets = await Asset.findAll({
+        where: {
+            status: ['in_stock', 'issued']
+        },
         include: [
             { model: AssetCategory, attributes: ["category_name"] },
             { model: Branch, attributes: ["branch_name"] }

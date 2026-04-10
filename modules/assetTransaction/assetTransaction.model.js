@@ -12,10 +12,10 @@ module.exports = (sequelize, DataTypes) => {
         },
         employee_id: {
             type: DataTypes.BIGINT,
-            allowNull: false
+            allowNull: true
         },
         transaction_type: {
-            type: DataTypes.ENUM('issue','return','scrap','repair','upgrade'),
+            type: DataTypes.STRING,
             allowNull: false
         },
         transaction_date: {

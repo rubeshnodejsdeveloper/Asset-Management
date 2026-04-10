@@ -56,7 +56,7 @@ exports.returnAsset = async (data) => {
             throw new Error('Asset not found');
         }
 
-        // ❌ prevent wrong return
+        //  prevent wrong return
         if (asset.status !== 'issued') {
             throw new Error('Asset is not issued');
         }
@@ -85,4 +85,36 @@ exports.returnAsset = async (data) => {
         await t.rollback();
         throw err;
     }
+};
+
+exports.scrapAsset = async ({ asset_id, remarks }) => {
+
+    const { Asset, AssetTransaction } = require("../../models");
+
+    const asset = await Asset.findByPk(asset_id);
+
+    if (!asset) {
+        throw new Error("Asset not found");
+    }
+
+    if (asset.status === 'scrap') {
+        throw new Error("Asset already scrapped");
+    }
+
+    // Update asset
+    await asset.update({
+        status: 'scrap',
+        current_holder_id: null
+    });
+
+    // Add transaction record
+    await AssetTransaction.create({
+        asset_id: asset_id,
+        employee_id: null,
+        transaction_type: 'scrap',  
+        remarks: remarks || 'Scrapped',
+        transaction_date: new Date()
+    });
+
+    return true;
 };

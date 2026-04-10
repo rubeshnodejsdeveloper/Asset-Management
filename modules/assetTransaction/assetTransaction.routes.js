@@ -7,5 +7,6 @@ const { issueSchema, returnSchema } = require('./assetTransaction.validation');
 
 router.post('/issue', validate(issueSchema), controller.issue);
 router.post('/return', validate(returnSchema), controller.return);
+router.post('/scrap', controller.scrap);
 
 module.exports = router;

@@ -33,3 +33,18 @@ exports.return = async (req, res, next) => {
         next(err);
     }
 };
+
+exports.scrap = async (req, res, next) => {
+    try {
+
+        await service.scrapAsset(req.body);
+
+        res.json({
+            success: true,
+            message: "Asset Scrapped Successfully"
+        });
+
+    } catch (err) {
+        next(err);
+    }
+};
