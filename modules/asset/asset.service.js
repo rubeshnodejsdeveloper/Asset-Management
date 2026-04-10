@@ -23,6 +23,13 @@ exports.create = async (data) => {
     return await Asset.create(data);
 };
 
-exports.getAll = async () => {
-    return await Asset.findAll();
+exports.getAll = async (query) => {
+
+    const where = {};
+
+    if (query.status) {
+        where.status = query.status;
+    }
+
+    return await Asset.findAll({ where });
 };

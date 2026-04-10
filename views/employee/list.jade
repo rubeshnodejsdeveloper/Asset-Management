@@ -11,16 +11,17 @@ block content
         option(value="active") Active
         option(value="inactive") Inactive
 
-  table#employeeTable.table.table-striped.table-hover.align-middle
-    thead.table-dark
-      tr
-        th ID
-        th Name
-        th Email
-        th Phone
-        th Status
-        th Actions
-    tbody
+  .table-responsive
+    table#employeeTable.table.table-striped.table-hover.align-middle.nowrap(style="width:100%")
+      thead.table-dark
+        tr
+          th ID
+          th Name
+          th Email
+          th Phone
+          th Status
+          th Actions
+        tbody
 
   include form
 
@@ -65,7 +66,11 @@ block scripts
 
                 $('#employeeTable tbody').html(rows);
 
-                table = $('#employeeTable').DataTable();
+                table = $('#employeeTable').DataTable({
+                    responsive: true,
+                    autoWidth: false,
+                    pageLength: 10
+                });
             }
         });
     }

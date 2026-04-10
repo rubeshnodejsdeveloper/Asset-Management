@@ -3,8 +3,6 @@ const service = require('./assetTransaction.service');
 exports.issue = async (req, res, next) => {
     try {
 
-        console.log("Issue Request:", req.body);
-
         const result = await service.issueAsset(req.body);
 
         res.json({
@@ -19,9 +17,6 @@ exports.issue = async (req, res, next) => {
 
 exports.return = async (req, res, next) => {
     try {
-
-        console.log("Return Request:", req.body);
-
         const result = await service.returnAsset(req.body);
 
         res.json({

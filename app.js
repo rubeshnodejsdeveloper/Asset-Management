@@ -12,6 +12,11 @@ app.set("views", path.join(__dirname, "views"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// redirect Root Endpoint
+app.get('/', (req, res) => {
+    res.redirect('/stock/view');
+});
+
 // routes will come here
 const employeeRoutes = require("./modules/employee/employee.routes");
 const assetCategoryRoutes = require("./modules/assetCategory/assetCategory.routes");

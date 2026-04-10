@@ -7,6 +7,7 @@ html
 
     link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css")
     link(rel="stylesheet", href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css")
+    link(rel="stylesheet", href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css")
 
     // ICONS
     link(rel="stylesheet", href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css")
@@ -61,6 +62,7 @@ html
       .main-content {
         margin-left: 250px;
         padding: 20px;
+        overflow-x: hidden; /* prevent horizontal scroll */
       }
 
       /* MOBILE */
@@ -75,6 +77,87 @@ html
           margin-left: 0;
         }
       }
+
+      /* ================= MOBILE RESPONSIVE FIX ================= */
+      @media (max-width: 768px) {
+
+        /* Center headings */
+        h1, h2, h3, h4, h5, h6 {
+          text-align: center;
+        }
+
+        /* Center buttons */
+        .btn {
+          display: block;
+          margin: 0 auto;
+        }
+
+        /* Center form fields */
+        select,
+        input,
+        textarea {
+          text-align: center;
+        }
+
+        /* Stack flex layouts */
+        .d-flex {
+          flex-direction: column !important;
+          align-items: center !important;
+          gap: 10px;
+        }
+
+        /* Sidebar menu center */
+        .menu a {
+          justify-content: center;
+        }
+
+        /* Reduce padding */
+        .main-content {
+          padding: 10px;
+        }
+
+        /* Keep tables readable */
+        table {
+          text-align: left !important;
+        }
+
+        /* Full width inputs */
+        .form-control,
+        .form-select {
+          width: 100%;
+        }
+
+      }
+
+      /* ================= MOBILE SPACING FIX ================= */
+      @media (max-width: 768px) {
+
+        /* Apply spacing only inside main content */
+        .main-content > * {
+          margin-top: 12px;
+          margin-bottom: 12px;
+        }
+
+        /* Add spacing for table wrapper */
+        .table-responsive {
+          margin-top: 12px;
+          margin-bottom: 12px;
+        }
+
+        /* Add spacing for cards */
+        .card {
+          margin-top: 10px;
+          margin-bottom: 10px;
+        }
+
+        /* Add spacing for form groups */
+        .mb-3 {
+          margin-top: 10px;
+          margin-bottom: 10px;
+        }
+
+      }      
+      
 
   body
 
@@ -116,6 +199,10 @@ html
     script(src="https://code.jquery.com/jquery-3.7.0.min.js")
     script(src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js")
     script(src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js")
+    script(src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js")
+    script(src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js")
     script(src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js")
 
     block scripts
+
+

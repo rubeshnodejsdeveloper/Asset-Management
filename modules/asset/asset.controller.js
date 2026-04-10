@@ -36,7 +36,7 @@ exports.create = async (req, res, next) => {
 
 exports.list = async (req, res, next) => {
     try {
-        const data = await service.getAll();
+        const data = await service.getAll(req.query);
         res.json(data);
     } catch (err) {
         next(err);

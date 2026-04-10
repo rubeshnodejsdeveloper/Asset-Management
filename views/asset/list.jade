@@ -3,17 +3,26 @@ extends ../layout
 block content
   h2.text-center Asset Management
 
-  button.btn.btn-primary.mb-2(onclick="openModal()") Add Asset
 
-  table#assetTable.table.table-striped.table-hover.align-middle
-    thead.table-dark
-      tr
-        th ID
-        th Serial
-        th Category
-        th Status
-        th File
-    tbody
+  .mb-3.d-flex.justify-content-between.align-items-center
+    button.btn.btn-primary(onclick="openModal()") Add Asset
+
+    select#statusFilter.form-select.w-auto(onchange="loadAssets()")
+      option(value="") All Status
+      option(value="in_stock") In Stock
+      option(value="issued") Issued
+      option(value="scrap") Scrap
+
+  .table-responsive
+    table#assetTable.table.table-striped.table-hover.align-middle
+      thead.table-dark
+        tr
+          th ID
+          th Serial
+          th Category
+          th Status
+          th File
+        tbody
 
   include form
 
@@ -28,7 +37,10 @@ block scripts
     });
 
     function loadAssets() {
-        $.get('/assets', function (data) {
+
+        let status = $('#statusFilter').val();
+
+        $.get('/assets', { status }, function (data) {
 
             if (table) table.destroy();
 
@@ -36,29 +48,31 @@ block scripts
 
             data.forEach(a => {
 
-                // ✅ FIND CATEGORY NAME
+                // CATEGORY NAME
                 let categoryName = '';
 
-                const cat = categories.find(c => 
+                const cat = categories.find(c =>
                     Number(c.category_id) === Number(a.asset_category_id)
                 );
 
                 categoryName = cat ? cat.category_name : 'N/A';
 
-                // ✅ STATUS BADGE
+                // STATUS BADGE
                 let statusBadge = '';
 
                 if (a.status === 'in_stock') {
                     statusBadge = '<span class="badge bg-success">Stock</span>';
-                } else {
-                    statusBadge = `<span class="badge bg-danger text-white">${a.status}</span>`;
+                } else if (a.status === 'issued') {
+                    statusBadge = '<span class="badge bg-warning text-dark">Issued</span>';
+                } else if (a.status === 'scrap') {
+                    statusBadge = '<span class="badge bg-danger">Scrap</span>';
                 }
 
                 rows += `
                     <tr>
                         <td>${a.asset_id}</td>
                         <td>${a.serial_number}</td>
-                        <td>${categoryName}</td>  <!-- ✅ REPLACED -->
+                        <td>${categoryName}</td>
                         <td>${statusBadge}</td>
                         <td>
                             ${a.asset_file 
@@ -71,7 +85,11 @@ block scripts
             });
 
             $('#assetTable tbody').html(rows);
-            table = $('#assetTable').DataTable();
+            table = $('#assetTable').DataTable({
+                responsive: true,
+                autoWidth: false,
+                pageLength: 10
+            });
         });
     }
 

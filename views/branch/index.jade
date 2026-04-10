@@ -5,7 +5,8 @@ block content
 
   button.btn.btn-primary.mb-3(onclick="openCreate()") + Add Branch
 
-  table.table.table-striped.table-hover.align-middle#branchTable
+  .table-responsive
+  table.table.table-striped.table-hover.align-middle#branchTable.nowrap(style="width:100%")
     thead.table-dark
       tr
         th ID
@@ -73,6 +74,8 @@ block scripts
             $('#branchTable tbody').html(rows);
 
             table = $('#branchTable').DataTable({
+                responsive: true,
+                autoWidth: false,
                 pageLength: 10
             });
         });

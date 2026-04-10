@@ -5,14 +5,15 @@ block content
 
   button.btn.btn-primary.mb-2(onclick="openModal()") Add Category
 
-  table#categoryTable.table.table-striped.table-hover.align-middle
-    thead.table-dark
-      tr
-        th ID
-        th Name
-        th Description
-        th Action
-    tbody
+  .table-responsive
+    table#categoryTable.table.table-striped.table-hover.align-middle.nowrap(style="width:100%")
+      thead.table-dark
+        tr
+          th ID
+          th Name
+          th Description
+          th Action
+        tbody
 
   include form
 
@@ -45,7 +46,11 @@ block scripts
             });
 
             $('#categoryTable tbody').html(rows);
-            table = $('#categoryTable').DataTable();
+            table = $('#categoryTable').DataTable({
+                responsive: true,
+                autoWidth: false,
+                pageLength: 10
+            });
         });
     }
 
