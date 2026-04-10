@@ -1,12 +1,12 @@
 extends ../layout
 
 block content
-  h2.text-center Asset Category Master
+  h2.text-center Asset Category Management
 
   button.btn.btn-primary.mb-2(onclick="openModal()") Add Category
 
-  table#categoryTable.table.table-bordered
-    thead
+  table#categoryTable.table.table-striped.table-hover.align-middle
+    thead.table-dark
       tr
         th ID
         th Name

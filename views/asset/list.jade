@@ -1,12 +1,12 @@
 extends ../layout
 
 block content
-  h2.text-center Asset Master
+  h2.text-center Asset Management
 
   button.btn.btn-primary.mb-2(onclick="openModal()") Add Asset
 
-  table#assetTable.table.table-bordered
-    thead
+  table#assetTable.table.table-striped.table-hover.align-middle
+    thead.table-dark
       tr
         th ID
         th Serial

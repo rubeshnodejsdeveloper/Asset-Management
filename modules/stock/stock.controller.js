@@ -34,7 +34,7 @@ exports.getStock = async () => {
 
 exports.list = async (req, res, next) => {
     try {
-        const data = await service.getStock();
+        const data = await service.getStock(req.query);
         res.json(data);
     } catch (err) {
         next(err);

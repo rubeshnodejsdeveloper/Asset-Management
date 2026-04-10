@@ -1,20 +1,40 @@
 const { Asset, AssetCategory, Branch } = require("../../models");
 
-exports.getStock = async () => {
+exports.getStock = async (filters = {}) => {
 
-    // STEP 1: GET STOCK ASSETS (NO GROUP, NO COMPLEX QUERY)
+    // =========================
+    // STEP 0: BUILD WHERE FILTER
+    // =========================
+    let whereCondition = {
+        status: ['in_stock', 'issued']
+    };
+
+    // ⭐ NEW: Branch filter support
+    if (filters.branch_id) {
+        whereCondition.branch_id = filters.branch_id;
+    }
+
+    // =========================
+    // STEP 1: GET STOCK ASSETS
+    // =========================
     const assets = await Asset.findAll({
-        where: {
-            status: ['in_stock', 'issued']
-        },
+        where: whereCondition,
         include: [
-            { model: AssetCategory, attributes: ["category_name"] },
-            { model: Branch, attributes: ["branch_name"] }
+            {
+                model: AssetCategory,
+                attributes: ["category_name"]
+            },
+            {
+                model: Branch,
+                attributes: ["branch_name"]
+            }
         ],
         raw: false
     });
 
+    // =========================
     // STEP 2: TOTAL VALUE
+    // =========================
     let totalValue = 0;
 
     assets.forEach(a => {
@@ -24,12 +44,15 @@ exports.getStock = async () => {
         }
     });
 
-    // STEP 3: BRANCH GROUPING (MANUAL)
+    // =========================
+    // STEP 3: BRANCH GROUPING
+    // =========================
     let branchMap = {};
 
     assets.forEach(a => {
 
         let branchName = a.Branch ? a.Branch.branch_name : "N/A";
+
         let price = parseFloat(a.purchase_price);
         if (isNaN(price)) price = 0;
 
@@ -45,13 +68,14 @@ exports.getStock = async () => {
         branchMap[branchName].total += price;
     });
 
-    // convert object → array
     const branchTotals = Object.values(branchMap);
 
-    //  FINAL RESPONSE
+    // =========================
+    // FINAL RESPONSE
+    // =========================
     return {
         assets,
-        totalValue: totalValue,
+        totalValue,
         totalCount: assets.length,
         branchTotals
     };

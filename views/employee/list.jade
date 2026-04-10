@@ -1,7 +1,7 @@
 extends ../layout
 
 block content
-  h2.text-center Employee Master
+  h2.text-center Employee Management
 
   .mb-3.d-flex.justify-content-between.align-items-center
     button.btn.btn-primary(onclick="openAddModal()") Add Employee
@@ -11,8 +11,8 @@ block content
         option(value="active") Active
         option(value="inactive") Inactive
 
-  table#employeeTable.table.table-bordered.mt-10
-    thead
+  table#employeeTable.table.table-striped.table-hover.align-middle
+    thead.table-dark
       tr
         th ID
         th Name

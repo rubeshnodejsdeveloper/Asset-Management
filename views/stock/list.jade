@@ -7,7 +7,7 @@ block content
     .col-md-6
       .card.text-bg-success
         .card-body
-          h5.card-title Total Assets
+          h5.card-title Total Assets    
           h3#totalCount 0
 
     .col-md-6
@@ -17,8 +17,13 @@ block content
           h3 ₹ 
             span#totalValue 0
 
-  table#stockTable.table.table-bordered
-    thead
+  .row.mb-3
+    .col-md-4
+        select#branchFilter.form-select(onchange="loadStock()")
+        option(value="")
+
+  table#stockTable.table.table-striped.table-hover.align-middle
+    thead.table-dark
       tr
         th ID
         th Serial
@@ -33,8 +38,8 @@ block content
 
   h4.mt-4 Branch Wise Summary
 
-  table.table.table-bordered
-    thead
+  table.table.table-striped.table-hover.align-middle
+    thead.table-dark
       tr
         th Branch
         th Count
@@ -125,11 +130,15 @@ block scripts
     let table;
 
     $(document).ready(function () {
+        loadBranches();  
         loadStock();
     });
 
     function loadStock() {
-        $.get('/stock', function (data) {
+
+        let branchId = $('#branchFilter').val();
+
+        $.get('/stock', { branch_id: branchId }, function (data) {
 
             if (table) {
                 table.destroy();
@@ -338,6 +347,23 @@ block scripts
         });
     }
 
+    function loadBranches() {
+        $.get('/branches', function (data) {
+
+            let options = '<option value="">All Branches</option>';
+
+            data.forEach(b => {
+                options += `
+                    <option value="${b.branch_id}">
+                        ${b.branch_name}
+                    </option>
+                `;
+            });
+
+            $('#branchFilter').html(options);
+        });
+    }
+
     $('#issueModal').on('hidden.bs.modal', function () {
         $('#issue_asset_id').val('');
         $('#employee_id').val('');
@@ -353,3 +379,4 @@ block scripts
         $('#scrap_asset_id').val('');
         $('#scrap_remarks').val('');
     });
+

@@ -3,10 +3,10 @@ extends ../layout
 block content
   h2.mb-4.text-center Branch Management
 
-  button.btn.btn-success.mb-3(onclick="openCreate()") + Add Branch
+  button.btn.btn-primary.mb-3(onclick="openCreate()") + Add Branch
 
-  table.table.table-bordered#branchTable
-    thead
+  table.table.table-striped.table-hover.align-middle#branchTable
+    thead.table-dark
       tr
         th ID
         th Name
